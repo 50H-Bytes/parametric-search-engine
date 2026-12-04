@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zonesearch"
+version = "0.1.0"
+description = "Çok alanlı (zone / parametric) e-ticaret ürün arama motoru"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Mert" }, { name = "Yusuf" }, { name = "Alize" }]
+# Çekirdek kütüphane bilinçli olarak bağımlılıksızdır (sadece standart kütüphane).
+dependencies = []
+
+[project.optional-dependencies]
+web = ["streamlit>=1.30"]
+dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.4"]
+
+[project.scripts]
+zonesearch = "zonesearch.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

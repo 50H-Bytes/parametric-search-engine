@@ -1,0 +1,29 @@
+{
+  "_note": "ÖRNEK alaka yargıları (0=alakasız, 1=kısmen, 2=çok alakalı). Yazılmayan ürünler 0 sayılır. Gerçek deney için bkz. docs/EXPERIMENT_PLAN.md",
+  "queries": [
+    {"id": "q01", "text": "sony kulaklık",
+     "judgments": {"p001": 2, "p002": 2, "p003": 1, "p004": 1, "p005": 1, "p006": 1, "p027": 1}},
+    {"id": "q02", "text": "kablosuz kulaklık",
+     "judgments": {"p001": 2, "p002": 2, "p003": 2, "p004": 2, "p005": 2, "p027": 2}},
+    {"id": "q03", "text": "oyun bilgisayarı",
+     "judgments": {"p011": 2, "p013": 2}},
+    {"id": "q04", "text": "kahve makinesi",
+     "judgments": {"p018": 2, "p019": 2, "p020": 2}},
+    {"id": "q05", "text": "koşu ayakkabısı",
+     "judgments": {"p024": 2, "p025": 2, "p026": 1}},
+    {"id": "q06", "text": "apple telefon",
+     "judgments": {"p007": 2, "p008": 1, "p009": 1}},
+    {"id": "q07", "text": "sessiz süpürge",
+     "judgments": {"p022": 2, "p023": 2, "p021": 1}},
+    {"id": "q08", "text": "uzun pil ömrü",
+     "judgments": {"p001": 2, "p009": 2, "p014": 2, "p003": 1, "p028": 1}},
+    {"id": "q09", "text": "samsung",
+     "judgments": {"p008": 2, "p017": 2, "p027": 2}},
+    {"id": "q10", "text": "ergonomik mouse",
+     "judgments": {"p015": 2, "p016": 1}},
+    {"id": "q11", "text": "xiaomi",
+     "judgments": {"p005": 2, "p009": 2, "p023": 2}},
+    {"id": "q12", "text": "kulaklık", "filters": {"max_price": 2000},
+     "judgments": {"p003": 2, "p005": 2}}
+  ]
+}

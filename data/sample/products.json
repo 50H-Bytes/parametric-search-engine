@@ -1,0 +1,198 @@
+[
+  {
+    "id": "p001", "title": "Sony WH-1000XM5 Kablosuz Gürültü Engelleyici Kulaklık", "brand": "Sony",
+    "category": "Elektronik > Kulaklık", "price": 11999, "rating": 4.7, "rating_count": 1520,
+    "description": "Endüstri lideri aktif gürültü engelleme, 30 saate kadar pil ömrü ve hızlı şarj desteği.",
+    "specs": {"Bağlantı": "Bluetooth 5.2", "Pil Ömrü": "30 saat", "Ağırlık": "250 g"},
+    "reviews": ["Gürültü engelleme inanılmaz, uçakta hiçbir şey duymuyorum.", "Pil ömrü gerçekten uzun, haftada bir şarj ediyorum.", "Fiyatı yüksek ama kesinlikle değer."]
+  },
+  {
+    "id": "p002", "title": "Sony WF-C700N Kablosuz Kulak İçi Bluetooth Kulaklık", "brand": "Sony",
+    "category": "Elektronik > Kulaklık", "price": 3499, "rating": 4.4, "rating_count": 860,
+    "description": "Kompakt tasarım, aktif gürültü engelleme ve IPX4 suya dayanıklılık.",
+    "specs": {"Bağlantı": "Bluetooth 5.2", "Pil Ömrü": "15 saat (kutu ile)", "Su Dayanımı": "IPX4"},
+    "reviews": ["Kulağa çok iyi oturuyor.", "Fiyat performans olarak gayet başarılı."]
+  },
+  {
+    "id": "p003", "title": "JBL Tune 520BT Kablosuz Kulak Üstü Kulaklık", "brand": "JBL",
+    "category": "Elektronik > Kulaklık", "price": 1799, "rating": 4.3, "rating_count": 2310,
+    "description": "JBL Pure Bass ses, 57 saate kadar kablosuz dinleme, katlanabilir tasarım.",
+    "specs": {"Bağlantı": "Bluetooth 5.3", "Pil Ömrü": "57 saat"},
+    "reviews": ["Sony'den daha ucuz, ses kalitesi fena değil.", "Sony kulaklığım bozulunca bunu aldım, memnunum.", "Pil ömrü çok uzun."]
+  },
+  {
+    "id": "p004", "title": "Apple AirPods Pro (2. Nesil) Kablosuz Kulaklık", "brand": "Apple",
+    "category": "Elektronik > Kulaklık", "price": 8999, "rating": 4.8, "rating_count": 3100,
+    "description": "Aktif gürültü engelleme, uyarlanabilir şeffaflık modu, MagSafe şarj kutusu.",
+    "specs": {"Bağlantı": "Bluetooth 5.3", "Çip": "H2", "Pil Ömrü": "6 saat"},
+    "reviews": ["iPhone ile eşleşmesi saniyeler sürüyor.", "Gürültü engelleme Sony kadar iyi değil ama çok rahat."]
+  },
+  {
+    "id": "p005", "title": "Xiaomi Redmi Buds 5 Kablosuz Kulaklık", "brand": "Xiaomi",
+    "category": "Elektronik > Kulaklık", "price": 1199, "rating": 4.2, "rating_count": 1980,
+    "description": "Uygun fiyatlı aktif gürültü engellemeli kulak içi kulaklık.",
+    "specs": {"Bağlantı": "Bluetooth 5.3", "Pil Ömrü": "40 saat (kutu ile)"},
+    "reviews": ["Bu fiyata çok iyi.", "Mikrofon biraz zayıf."]
+  },
+  {
+    "id": "p006", "title": "Audio-Technica ATH-M50x Kablolu Stüdyo Kulaklık", "brand": "Audio-Technica",
+    "category": "Elektronik > Kulaklık", "price": 5999, "rating": 4.7, "rating_count": 740,
+    "description": "Profesyonel stüdyo monitör kulaklığı. Sony MDR-7506 alternatifi olarak sıkça tercih edilir.",
+    "specs": {"Bağlantı": "3.5 mm kablolu", "Sürücü": "45 mm"},
+    "reviews": ["Miks için harika, kablolu olması dezavantaj değil.", "Bas dengeli ve net."]
+  },
+  {
+    "id": "p007", "title": "Apple iPhone 15 128 GB Siyah Cep Telefonu", "brand": "Apple",
+    "category": "Elektronik > Telefon", "price": 49999, "rating": 4.7, "rating_count": 4200,
+    "description": "A16 Bionic çip, 48 MP ana kamera, USB-C bağlantı ve Dynamic Island.",
+    "specs": {"Depolama": "128 GB", "Ekran": "6.1 inç", "Kamera": "48 MP"},
+    "reviews": ["Kamera kalitesi mükemmel.", "Pil ömrü bir günü rahat çıkarıyor."]
+  },
+  {
+    "id": "p008", "title": "Samsung Galaxy S24 256 GB Cep Telefonu", "brand": "Samsung",
+    "category": "Elektronik > Telefon", "price": 42999, "rating": 4.6, "rating_count": 3050,
+    "description": "Galaxy AI özellikleri, 120 Hz Dynamic AMOLED ekran, 50 MP kamera.",
+    "specs": {"Depolama": "256 GB", "Ekran": "6.2 inç", "Kamera": "50 MP"},
+    "reviews": ["Ekran çok parlak ve akıcı.", "Apple'dan geçtim, pişman değilim."]
+  },
+  {
+    "id": "p009", "title": "Xiaomi Redmi Note 13 Pro 256 GB Cep Telefonu", "brand": "Xiaomi",
+    "category": "Elektronik > Telefon", "price": 14999, "rating": 4.4, "rating_count": 5120,
+    "description": "200 MP kamera, 5000 mAh batarya ve 67 W hızlı şarj.",
+    "specs": {"Depolama": "256 GB", "Batarya": "5000 mAh"},
+    "reviews": ["Pil ömrü çok uzun, iki gün gidiyor.", "Fiyatına göre kamera çok iyi."]
+  },
+  {
+    "id": "p010", "title": "Spigen Liquid Air Apple iPhone 15 Uyumlu Telefon Kılıfı", "brand": "Spigen",
+    "category": "Elektronik > Telefon Aksesuarı", "price": 399, "rating": 4.5, "rating_count": 980,
+    "description": "Darbeye dayanıklı esnek TPU kılıf, kaymaz doku.",
+    "specs": {"Malzeme": "TPU", "Uyumluluk": "Apple iPhone 15"},
+    "reviews": ["Telefonu çok iyi koruyor.", "İnce ve şık."]
+  },
+  {
+    "id": "p011", "title": "ASUS ROG Strix G16 Oyun Bilgisayarı RTX 4060 16 GB RAM", "brand": "ASUS",
+    "category": "Elektronik > Bilgisayar", "price": 54999, "rating": 4.6, "rating_count": 410,
+    "description": "Intel Core i7 işlemci, RTX 4060 ekran kartı, 165 Hz ekran ile oyun performansı.",
+    "specs": {"İşlemci": "Intel Core i7-13650HX", "RAM": "16 GB", "Ekran Kartı": "RTX 4060", "SSD": "1 TB"},
+    "reviews": ["Tüm oyunları yüksek ayarda açıyor.", "Fanlar yükte biraz sesli."]
+  },
+  {
+    "id": "p012", "title": "Lenovo IdeaPad Slim 3 Dizüstü Bilgisayar 8 GB RAM", "brand": "Lenovo",
+    "category": "Elektronik > Bilgisayar", "price": 18999, "rating": 4.3, "rating_count": 1220,
+    "description": "Günlük kullanım ve ofis işleri için hafif dizüstü bilgisayar.",
+    "specs": {"İşlemci": "AMD Ryzen 5 7520U", "RAM": "8 GB", "SSD": "512 GB"},
+    "reviews": ["Oyun için uygun değil ama ofis işleri için harika.", "Hafif ve sessiz."]
+  },
+  {
+    "id": "p013", "title": "MSI Katana 15 Oyuncu Dizüstü Bilgisayar RTX 4050", "brand": "MSI",
+    "category": "Elektronik > Bilgisayar", "price": 39999, "rating": 4.4, "rating_count": 530,
+    "description": "Intel Core i5 işlemci ve RTX 4050 ekran kartı ile giriş seviyesi oyuncu laptopu.",
+    "specs": {"İşlemci": "Intel Core i5-12450H", "RAM": "16 GB", "Ekran Kartı": "RTX 4050"},
+    "reviews": ["Bu fiyata oyun performansı çok iyi.", "Ekran renkleri biraz soluk."]
+  },
+  {
+    "id": "p014", "title": "Apple MacBook Air M3 13 inç 8 GB RAM 256 GB SSD", "brand": "Apple",
+    "category": "Elektronik > Bilgisayar", "price": 44999, "rating": 4.8, "rating_count": 1450,
+    "description": "Apple M3 çip, fansız sessiz tasarım ve 18 saate kadar pil ömrü.",
+    "specs": {"İşlemci": "Apple M3", "RAM": "8 GB", "SSD": "256 GB", "Pil Ömrü": "18 saat"},
+    "reviews": ["Pil ömrü muhteşem.", "Tamamen sessiz, fan yok."]
+  },
+  {
+    "id": "p015", "title": "Logitech MX Master 3S Ergonomik Kablosuz Mouse", "brand": "Logitech",
+    "category": "Elektronik > Bilgisayar Aksesuarı", "price": 3299, "rating": 4.8, "rating_count": 2640,
+    "description": "Ergonomik tasarım, sessiz tıklama, 8000 DPI sensör ve çoklu cihaz desteği.",
+    "specs": {"Bağlantı": "Bluetooth / Logi Bolt", "DPI": "8000"},
+    "reviews": ["Bilek ağrım geçti, çok ergonomik.", "Tıklamaları gerçekten sessiz."]
+  },
+  {
+    "id": "p016", "title": "Logitech G502 Hero Kablolu Oyuncu Mouse", "brand": "Logitech",
+    "category": "Elektronik > Bilgisayar Aksesuarı", "price": 1499, "rating": 4.6, "rating_count": 4100,
+    "description": "25K HERO sensör, ayarlanabilir ağırlık, 11 programlanabilir tuş.",
+    "specs": {"Bağlantı": "USB kablolu", "DPI": "25600"},
+    "reviews": ["Ele iyi oturuyor, ergonomik sayılır.", "Oyunlarda çok isabetli."]
+  },
+  {
+    "id": "p017", "title": "Samsung Odyssey G5 27 inç 165 Hz Oyun Monitörü", "brand": "Samsung",
+    "category": "Elektronik > Monitör", "price": 8999, "rating": 4.5, "rating_count": 890,
+    "description": "1000R kavisli QHD oyun monitörü, 1 ms tepki süresi.",
+    "specs": {"Ekran": "27 inç", "Çözünürlük": "2560x1440", "Yenileme": "165 Hz"},
+    "reviews": ["Oyun deneyimini tamamen değiştirdi.", "Kavis alışınca çok güzel."]
+  },
+  {
+    "id": "p018", "title": "Philips 3200 Serisi Tam Otomatik Espresso Kahve Makinesi", "brand": "Philips",
+    "category": "Ev & Yaşam > Kahve Makinesi", "price": 17999, "rating": 4.6, "rating_count": 760,
+    "description": "Çekirdekten fincana taze espresso, LatteGo süt sistemi.",
+    "specs": {"Tip": "Tam otomatik", "Su Haznesi": "1.8 L"},
+    "reviews": ["Her sabah kafe kalitesinde kahve.", "Temizliği çok kolay."]
+  },
+  {
+    "id": "p019", "title": "Arzum Okka Minio Türk Kahvesi Makinesi", "brand": "Arzum",
+    "category": "Ev & Yaşam > Kahve Makinesi", "price": 1899, "rating": 4.5, "rating_count": 6200,
+    "description": "Köpüklü Türk kahvesi, taşma önleyici sensör.",
+    "specs": {"Kapasite": "4 fincan"},
+    "reviews": ["Köpüğü cezve gibi.", "Sessiz çalışıyor."]
+  },
+  {
+    "id": "p020", "title": "Fakir Kaave Filtre Kahve Makinesi", "brand": "Fakir",
+    "category": "Ev & Yaşam > Kahve Makinesi", "price": 1299, "rating": 4.1, "rating_count": 540,
+    "description": "1.25 litre kapasiteli, sıcak tutma özellikli filtre kahve makinesi.",
+    "specs": {"Kapasite": "1.25 L"},
+    "reviews": ["Ofis için ideal.", "Plastik kokusu ilk kullanımlarda var."]
+  },
+  {
+    "id": "p021", "title": "Dyson V15 Detect Kablosuz Dikey Süpürge", "brand": "Dyson",
+    "category": "Ev & Yaşam > Süpürge", "price": 27999, "rating": 4.7, "rating_count": 1130,
+    "description": "Lazer toz algılama, 60 dakika çalışma süresi, güçlü emiş.",
+    "specs": {"Çalışma Süresi": "60 dk", "Hazne": "0.76 L"},
+    "reviews": ["Biraz gürültülü ama çekiş gücü harika.", "Lazer özelliği tozları gösteriyor."]
+  },
+  {
+    "id": "p022", "title": "Philips 5000 Serisi Toz Torbasız Süpürge", "brand": "Philips",
+    "category": "Ev & Yaşam > Süpürge", "price": 6499, "rating": 4.4, "rating_count": 820,
+    "description": "PowerCyclone 8 teknolojisi ile güçlü emiş, 2 L toz haznesi.",
+    "specs": {"Güç": "900 W", "Hazne": "2 L"},
+    "reviews": ["Çok sessiz çalışıyor, gece bile kullanabiliyorum.", "Hortumu biraz kısa."]
+  },
+  {
+    "id": "p023", "title": "Xiaomi Robot Süpürge S10", "brand": "Xiaomi",
+    "category": "Ev & Yaşam > Süpürge", "price": 7999, "rating": 4.3, "rating_count": 2050,
+    "description": "Lazer navigasyon, paspas özelliği ve gece için sessiz mod.",
+    "specs": {"Batarya": "3200 mAh", "Emiş Gücü": "4000 Pa"},
+    "reviews": ["Uygulaması kullanışlı.", "Halıda biraz zorlanıyor."]
+  },
+  {
+    "id": "p024", "title": "Nike Air Zoom Pegasus 40 Erkek Koşu Ayakkabısı", "brand": "Nike",
+    "category": "Spor > Ayakkabı", "price": 4599, "rating": 4.7, "rating_count": 1890,
+    "description": "Günlük antrenmanlar için duyarlı yastıklama ve hafif üst yüzey.",
+    "specs": {"Taban": "React köpük", "Kullanım": "Yol koşusu"},
+    "reviews": ["Uzun koşularda çok rahat.", "Kalıbı tam."]
+  },
+  {
+    "id": "p025", "title": "Adidas Ultraboost Light Kadın Koşu Ayakkabısı", "brand": "Adidas",
+    "category": "Spor > Ayakkabı", "price": 6299, "rating": 4.6, "rating_count": 1240,
+    "description": "Light BOOST taban ile enerji geri dönüşü, Primeknit üst yüzey.",
+    "specs": {"Taban": "Light BOOST", "Kullanım": "Yol koşusu"},
+    "reviews": ["Bulut gibi hafif.", "Koşu için aldım, yürüyüşte de kullanıyorum."]
+  },
+  {
+    "id": "p026", "title": "Skechers Go Walk 6 Yürüyüş Ayakkabısı", "brand": "Skechers",
+    "category": "Spor > Ayakkabı", "price": 2499, "rating": 4.5, "rating_count": 3300,
+    "description": "Hafif ve esnek yürüyüş ayakkabısı, hava yastıklı tabanlık.",
+    "specs": {"Kullanım": "Yürüyüş"},
+    "reviews": ["Koşu için değil ama yürüyüşte çok rahat.", "Gün boyu ayakta kalanlara tavsiye ederim."]
+  },
+  {
+    "id": "p027", "title": "Samsung Galaxy Buds2 Pro Kablosuz Kulaklık", "brand": "Samsung",
+    "category": "Elektronik > Kulaklık", "price": 4999, "rating": 4.5, "rating_count": 1670,
+    "description": "24 bit Hi-Fi ses, akıllı aktif gürültü engelleme.",
+    "specs": {"Bağlantı": "Bluetooth 5.3", "Pil Ömrü": "8 saat"},
+    "reviews": ["Galaxy telefonla mükemmel uyum.", "Sony kadar güçlü bas yok."]
+  },
+  {
+    "id": "p028", "title": "Anker PowerCore 20000 mAh Powerbank", "brand": "Anker",
+    "category": "Elektronik > Telefon Aksesuarı", "price": 1299, "rating": 4.6, "rating_count": 2870,
+    "description": "Yüksek kapasiteli taşınabilir şarj cihazı, çift USB çıkış.",
+    "specs": {"Kapasite": "20000 mAh", "Çıkış": "2x USB-A"},
+    "reviews": ["Telefonumu 4 kez şarj ediyor, pil ömrü derdi bitti.", "Biraz ağır."]
+  }
+]

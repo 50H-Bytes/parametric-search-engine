@@ -1,0 +1,10 @@
+{
+  "default (0.4/0.3/0.2/0.1)": {"title": 0.4, "brand": 0.3, "description": 0.2, "review": 0.1},
+  "uniform": {"title": 0.25, "brand": 0.25, "description": 0.25, "review": 0.25},
+  "title_heavy": {"title": 0.7, "brand": 0.1, "description": 0.1, "review": 0.1},
+  "brand_heavy": {"title": 0.2, "brand": 0.5, "description": 0.2, "review": 0.1},
+  "content_heavy": {"title": 0.2, "brand": 0.1, "description": 0.5, "review": 0.2},
+  "review_heavy": {"title": 0.2, "brand": 0.1, "description": 0.2, "review": 0.5},
+  "title_only": {"title": 1.0, "brand": 0.0, "description": 0.0, "review": 0.0},
+  "no_review": {"title": 0.45, "brand": 0.33, "description": 0.22, "review": 0.0}
+}

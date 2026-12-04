@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Ortam
+.venv/
+venv/
+.env
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Veri (betikler commit edilir, büyük veri edilmez)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Deney çıktıları (rapora girecekler docs/report/figures altına kopyalanır)
+experiments/results/*
+!experiments/results/.gitkeep
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Claude Code yerel ayarları
+.claude/settings.local.json
