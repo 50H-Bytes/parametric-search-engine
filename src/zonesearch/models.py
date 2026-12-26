@@ -30,10 +30,16 @@ class Product:
     price: float | None = None
     rating: float | None = None
     rating_count: int = 0
+    stock: int | None = None
     description: str = ""
     specs: dict[str, str] = field(default_factory=dict)
     reviews: list[str] = field(default_factory=list)
     extra: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def in_stock(self) -> bool | None:
+        """Stok durumunu döndürür (bilinmiyorsa None)."""
+        return None if self.stock is None else self.stock > 0
 
     def zone_text(self, zone: Zone) -> str:
         """Bir bölgenin indekslenecek ham metnini döndürür.
@@ -58,3 +64,16 @@ class SearchResult:
     product: Product
     score: float
     zone_scores: dict[Zone, float]
+
+
+@dataclass(frozen=True)
+class SearchResponse:
+    """Sorgu sonuçlarıyla birlikte gecikme ve aday istatistiklerini taşır."""
+
+    results: list[SearchResult]
+    latency_ms: float
+    total_candidates: int
+    filtered_count: int
+    query_terms: tuple[str, ...]
+    scorer_name: str
+    normalized_weights: dict[Zone, float]

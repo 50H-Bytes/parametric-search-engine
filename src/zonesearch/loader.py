@@ -22,8 +22,24 @@ from zonesearch.models import Product
 
 CANONICAL_FIELDS = (
     "id", "title", "brand", "category", "price", "rating",
-    "rating_count", "description", "specs", "reviews",
+    "rating_count", "stock", "description", "specs", "reviews",
 )
+
+
+def _to_stock(value: Any) -> int | None:
+    if value is None or value == "":
+        return None
+    if isinstance(value, bool):
+        return 1 if value else 0
+    if isinstance(value, (int, float)):
+        return max(0, int(value))
+    s = str(value).strip().lower()
+    if s in {"true", "var", "evet", "yes", "in_stock"}:
+        return 1
+    if s in {"false", "yok", "hayir", "hayır", "no", "out_of_stock"}:
+        return 0
+    num = _to_float(s)
+    return max(0, int(num)) if num is not None else None
 
 
 def _to_float(value: Any) -> float | None:
@@ -80,6 +96,7 @@ def product_from_record(
         price=_to_float(get("price")),
         rating=_to_float(get("rating")),
         rating_count=int(rating_count) if rating_count else 0,
+        stock=_to_stock(get("stock")),
         description=str(get("description") or ""),
         specs=_to_specs(get("specs")),
         reviews=_to_reviews(get("reviews")),
