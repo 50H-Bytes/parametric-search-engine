@@ -29,7 +29,7 @@ cd parametric-search-engine
 
 python -m venv .venv
 # Windows:  .venv\Scripts\activate      Linux/macOS:  source .venv/bin/activate
-pip install -e ".[dev,web]"
+pip install -e ".[dev,web]"    # dev, Snowball gövdeleyiciyi de kurar
 
 pytest                       # testler
 ruff check .                 # lint
@@ -47,6 +47,14 @@ zonesearch search 'kablosuz kulaklık fiyat:1000-5000 puan:>=4.3 marka:sony mark
 # Flag ile filtre, farklı ağırlık ve skorlayıcı
 zonesearch search "laptop" --max-price 40000 --category Bilgisayar --weights 0.7,0.1,0.1,0.1 --scorer boolean
 
+# Gövdeleme (Türkçe: snowball-tr, İngilizce: snowball-en, ya da ilk N karakter)
+zonesearch search "telefon" --stemmer snowball-tr
+zonesearch search "telefon" --prefix-len 6
+
+# İndeksi bir kez oluştur, sonraki aramalarda diskten yükle
+zonesearch index --data data/processed/appliances.jsonl --out data/processed/appliances.idx.gz
+zonesearch search "countertop ice maker price:<150" --index data/processed/appliances.idx.gz
+
 # Etkileşimli mod / indeks istatistikleri
 zonesearch repl
 zonesearch stats
@@ -55,6 +63,11 @@ zonesearch stats
 zonesearch evaluate --scorers boolean tfidf
 zonesearch evaluate --grid-step 0.1        # toplamı 1 olan tüm kombinasyonlar
 ```
+
+### Büyük katalog
+
+Ana katalog (Amazon Reviews 2023, 6.494 ev aleti ve yedek parça) boyutu nedeniyle repoda yoktur. Üretmek için
+[scripts/README.md](scripts/README.md) adımlarını izleyin.
 
 ### Web demo
 
@@ -85,15 +98,20 @@ for r in results:
 ├── src/zonesearch/          # Kütüphane
 │   ├── models.py            #   Zone, Product, SearchResult
 │   ├── text.py              #   Türkçe-duyarlı analyzer (lowercase, ASCII katlama, stopword, prefix stemming)
+│   ├── stemming.py          #   Opsiyonel Snowball gövdeleyiciler
+│   ├── cleaning.py          #   Ham veri temizliği (HTML, kategori, marka, yorum seçimi)
 │   ├── loader.py            #   JSON / JSONL / CSV -> Product (alan eşleme)
 │   ├── index.py             #   Bölge başına ters indeks
-│   ├── scoring.py           #   ZoneWeights, Boolean & TF-IDF bölge skorlayıcıları
+│   ├── parametric.py        #   Fiyat/puan/marka/kategori/stok için parametrik dizin
+│   ├── storage.py           #   İndeksi diske kaydetme / yükleme
+│   ├── scoring.py           #   ZoneWeights; Boolean, TF-IDF, BM25 ve BM25F skorlayıcıları
 │   ├── filters.py           #   Parametrik filtreler (fiyat, puan, kategori, marka)
 │   ├── query.py             #   "anahtar:değer" sorgu ayrıştırıcı
 │   ├── engine.py            #   SearchEngine (uçtan uca akış)
 │   ├── cli.py               #   Komut satırı
 │   └── evaluation/          #   Metrikler, tıklama modeli (CTR), qrels, deney koşucusu
 ├── app/                     # Streamlit web demo
+├── scripts/                 # Veri hazırlama ve süre ölçümü
 ├── data/sample/             # Örnek katalog (28 ürün) + örnek qrels
 ├── experiments/             # Deney konfigürasyonları ve çıktıları
 ├── tests/                   # pytest

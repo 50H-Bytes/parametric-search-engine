@@ -15,7 +15,8 @@ Tüm kaynaklar `loader.py` ile bu şemaya dönüştürülür ([models.Product](.
 | `category` | str | filtre | Hiyerarşik: `"Elektronik > Kulaklık"` |
 | `price` | float | filtre | TL (ya da veri setinin para birimi) |
 | `rating` | float | filtre + eşitlik bozucu | 0–5 ortalama puan |
-| `rating_count` | int | (ileride) | Puan sayısı |
+| `rating_count` | int | eşitlik bozucu | Puan sayısı |
+| `stock` | int | filtre | Stok adedi; bilinmiyorsa boş (Amazon verisinde yok) |
 | `extra` | dict | — | Eşlenmeyen kaynak kolonlar burada saklanır |
 
 Desteklenen formatlar: `.json` (liste veya `{"products": [...]}`), `.jsonl`, `.csv`.
@@ -26,7 +27,7 @@ load_products("raw.csv", field_map={"title": "product_name", "reviews": "review_
 ```
 
 CSV'de `reviews` `|` ile ayrılır; `specs` JSON nesnesi ya da `k=v; k2=v2` olabilir;
-fiyatta `1.299,90 TL` gibi Türkçe biçim desteklenir.
+fiyatta `1.299,90 TL`, `12.999 TL` ve `$1,299.90` biçimleri desteklenir.
 
 ## 2. Örnek veri (`data/sample/`)
 
@@ -57,7 +58,7 @@ fiyatta `1.299,90 TL` gibi Türkçe biçim desteklenir.
 **Öneri:** Katalog + yorumlar için *Amazon Reviews 2023*'ten tek kategori (5–20 bin ürün); deney için
 ESCI'den aynı alandaki sorguları alıp ESCI etiketlerini `E=2, S=1, C/I=0` olarak qrels'e çevirmek,
 eksik kalan sorgulara ekipçe elle yargı eklemek. Türkçe demo için `data/sample` kullanılmaya devam eder.
-Karar [ROADMAP.md](ROADMAP.md) "Açık kararlar" bölümünde.
+Bu öneriye göre hazırlanan katalog §4'tedir; ESCI eşlemesi henüz yapılmadı.
 
 ## 4. Ana katalog: Amazon Reviews 2023 — Appliances
 
@@ -84,7 +85,7 @@ Koşullar başlık → fiyat → puan → marka → kategori sırasıyla denetle
 ### Kurallar
 
 - **Yedek parça oranı ≤ %50** (`--max-parts-share`): Uygun ürünlerin %90'ı parça/aksesuardır. Sınırlanmazsa
-  "ice maker" gibi sorgularda cihazlar parçaların arasında kaybolur. Katalog bu nedenle ham verinin doğal
+  "ice maker" gibi sorgularda ilk sonuçların çoğu parça olur (ölçüm: [rapor §4](report/RAPOR.md#4-veri)). Katalog bu nedenle ham verinin doğal
   dağılımını **yansıtmaz**; raporda belirtilmelidir.
 - **Yorumlar:** ürün başına en faydalı 20 yorum (faydalı oy → doğrulanmış alım → yenilik sırasıyla), her biri en
   fazla 500 karakter; 15 karakterden kısa ve yinelenen yorumlar atılır. Toplam 64.181 yorum; 11 ürünün yorumu yok.
@@ -94,6 +95,7 @@ Koşullar başlık → fiyat → puan → marka → kategori sırasıyla denetle
 - **Açıklama:** `features` + `description`, en fazla 3000 karakter. Aramaya katkısı olmayan özellikler (ASIN,
   satış sırası, paket ölçüsü …) atılır.
 - **Para birimi** ABD dolarıdır.
+- **Stok bilgisi yoktur**; bu katalogda `stok:var` ve `stok:yok` filtreleri hiç sonuç döndürmez.
 
 ### Bölge istatistikleri (`zonesearch stats`)
 
