@@ -1,10 +1,10 @@
 """Komut satırı arayüzü.
 
-    zonesearch search "kablosuz kulaklık fiyat:<5000" --explain
-    zonesearch search "laptop" --weights 0.7,0.1,0.1,0.1 --scorer boolean
+    zonesearch search "kablosuz kulaklık fiyat:<5000 stok:var" --scorer bm25f --explain
+    zonesearch search "laptop -marka:lenovo" --weights 0.7,0.1,0.1,0.1 --scorer bm25
     zonesearch repl
     zonesearch stats
-    zonesearch evaluate --qrels data/sample/qrels.json --weights-config experiments/configs/weight_sets.json
+    zonesearch evaluate --qrels data/sample/qrels.json --scorers boolean tfidf bm25 bm25f
 """
 
 from __future__ import annotations
@@ -35,12 +35,20 @@ def _build_engine(args: argparse.Namespace) -> SearchEngine:
 
 
 def _filters_from_args(args: argparse.Namespace) -> Filters:
+    in_stock: bool | None = None
+    if args.in_stock:
+        in_stock = True
+    elif args.out_of_stock:
+        in_stock = False
     return Filters.create(
         min_price=args.min_price,
         max_price=args.max_price,
         min_rating=args.min_rating,
         categories=args.category,
         brands=args.brand,
+        in_stock=in_stock,
+        exclude_brands=args.exclude_brand,
+        exclude_categories=args.exclude_category,
     )
 
 
@@ -48,20 +56,26 @@ def _print_results(results: list[SearchResult], explain: bool) -> None:
     if not results:
         print("Sonuç bulunamadı.")
         return
-    print(f"{'#':>2}  {'skor':>6}  {'id':<6} {'fiyat':>9} {'puan':>4}  başlık [marka]")
+    print(f"{'#':>2}  {'skor':>6}  {'id':<6} {'fiyat':>9} {'puan':>4} {'stok':>5}  başlık [marka]")
     for i, r in enumerate(results, start=1):
         p = r.product
         price = f"{p.price:,.0f}" if p.price is not None else "-"
         rating = f"{p.rating:.1f}" if p.rating is not None else "-"
-        print(f"{i:>2}  {r.score:6.3f}  {p.id:<6} {price:>9} {rating:>4}  {p.title} [{p.brand}]")
+        stock = str(p.stock) if p.stock is not None else "-"
+        print(
+            f"{i:>2}  {r.score:6.3f}  {p.id:<6} {price:>9} {rating:>4} {stock:>5}  "
+            f"{p.title} [{p.brand}]"
+        )
         if explain:
-            parts = "  ".join(f"{z.value}={r.zone_scores.get(z, 0):.2f}" for z in Zone)
+            parts = "  ".join(f"{z.value}={r.zone_scores.get(z, 0):.3f}" for z in Zone)
             print(f"{'':>17}↳ {parts}")
 
 
 def cmd_search(args: argparse.Namespace) -> int:
     engine = _build_engine(args)
-    results = engine.search(args.query, filters=_filters_from_args(args), top_k=args.top_k)
+    response = engine.search_with_stats(
+        args.query, filters=_filters_from_args(args), top_k=args.top_k
+    )
     if args.json:
         payload = [
             {
@@ -70,28 +84,39 @@ def cmd_search(args: argparse.Namespace) -> int:
                 "brand": r.product.brand,
                 "price": r.product.price,
                 "rating": r.product.rating,
+                "stock": r.product.stock,
                 "score": round(r.score, 6),
                 "zone_scores": {z.value: round(s, 6) for z, s in r.zone_scores.items()},
             }
-            for r in results
+            for r in response.results
         ]
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
-        _print_results(results, args.explain)
+        _print_results(response.results, args.explain)
+        if args.show_time or args.explain:
+            print(
+                f"\n[{response.scorer_name}] {len(response.results)} sonuç "
+                f"(aday: {response.total_candidates}, filtre sonrası: {response.filtered_count}) "
+                f"· {response.latency_ms:.3f} ms"
+            )
     return 0
 
 
 def cmd_repl(args: argparse.Namespace) -> int:
     engine = _build_engine(args)
-    print(f"{engine.index.num_docs} ürün yüklendi. Ağırlıklar: {engine.weights} | "
-          f"skorlayıcı: {engine.scorer.name}. Çıkmak için boş satır / Ctrl+C.")
+    print(
+        f"{engine.index.num_docs} ürün yüklendi. Ağırlıklar: {engine.weights} | "
+        f"skorlayıcı: {engine.scorer.name}. Çıkmak için boş satır / Ctrl+C."
+    )
     try:
         while True:
             q = input("\nsorgu> ").strip()
             if not q:
                 break
             try:
-                _print_results(engine.search(q, top_k=args.top_k), explain=True)
+                resp = engine.search_with_stats(q, top_k=args.top_k)
+                _print_results(resp.results, explain=True)
+                print(f"⏱ {resp.latency_ms:.3f} ms")
             except ValueError as e:
                 print(f"Hata: {e}")
     except (EOFError, KeyboardInterrupt):
@@ -144,7 +169,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--min-rating", type=float)
     s.add_argument("--category", action="append", help="Tekrarlanabilir")
     s.add_argument("--brand", action="append", help="Tekrarlanabilir")
+    s.add_argument("--exclude-brand", action="append", help="Hariç tutulacak marka")
+    s.add_argument("--exclude-category", action="append", help="Hariç tutulacak kategori")
+    stock_group = s.add_mutually_exclusive_group()
+    stock_group.add_argument("--in-stock", action="store_true", help="Yalnızca stoktaki ürünler")
+    stock_group.add_argument("--out-of-stock", action="store_true", help="Yalnızca tükenen ürünler")
     s.add_argument("--explain", action="store_true", help="Bölge skorlarını göster")
+    s.add_argument("--show-time", action="store_true", help="Sorgu gecikmesini (ms) göster")
     s.add_argument("--json", action="store_true", help="JSON çıktı")
     s.set_defaults(func=cmd_search)
 
@@ -158,7 +189,9 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--qrels", default="data/sample/qrels.json")
     e.add_argument("--weights-config", default="experiments/configs/weight_sets.json")
     e.add_argument("--grid-step", type=float, help="Verilirse config yerine simplex ızgarası")
-    e.add_argument("--scorers", nargs="+", default=["boolean", "tfidf"], choices=sorted(SCORERS))
+    e.add_argument(
+        "--scorers", nargs="+", default=["boolean", "tfidf", "bm25", "bm25f"], choices=sorted(SCORERS)
+    )
     e.add_argument("--out-dir", default="experiments/results")
     e.set_defaults(func=cmd_evaluate)
     return p

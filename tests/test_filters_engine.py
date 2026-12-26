@@ -35,3 +35,25 @@ def test_filter_only_query_browses_by_rating(tiny_engine):
 def test_sample_catalog_smoke(sample_engine):
     top = sample_engine.search("sony kulaklık", top_k=2)
     assert {r.product.id for r in top} == {"p001", "p002"}
+
+
+def test_bm25_and_bm25f_end_to_end(sample_engine):
+    for scorer_name in ("bm25", "bm25f"):
+        resp = sample_engine.search_with_stats("sony kulaklık", scorer=scorer_name, top_k=3)
+        assert resp.scorer_name == scorer_name
+        assert resp.latency_ms >= 0.0
+        assert resp.total_candidates >= resp.filtered_count >= len(resp.results)
+        assert {r.product.id for r in resp.results[:2]} == {"p001", "p002"}
+
+
+def test_stock_and_exclude_brand_end_to_end(sample_engine):
+    # p006 stokta yok (0), kulaklık kategorisinde
+    all_res = sample_engine.search("kulaklık", top_k=20)
+    in_stock_res = sample_engine.search("kulaklık stok:var", top_k=20)
+    out_of_stock_res = sample_engine.search("kulaklık stok:yok", top_k=20)
+    assert any(r.product.id == "p006" for r in all_res)
+    assert all(r.product.id != "p006" for r in in_stock_res)
+    assert [r.product.id for r in out_of_stock_res] == ["p006"]
+
+    no_sony = sample_engine.search("kulaklık -marka:sony", top_k=20)
+    assert all(r.product.brand.lower() != "sony" for r in no_sony)
