@@ -21,13 +21,14 @@ from zonesearch.evaluation.qrels import load_qrels
 from zonesearch.filters import Filters
 from zonesearch.models import SearchResult, Zone
 from zonesearch.scoring import SCORERS, ZoneWeights
+from zonesearch.stemming import STEMMERS
 from zonesearch.text import Analyzer
 
 DEFAULT_DATA = os.environ.get("ZONESEARCH_DATA", "data/sample/products.json")
 
 
 def _build_engine(args: argparse.Namespace) -> SearchEngine:
-    analyzer = Analyzer(fold_ascii=not args.no_fold, prefix_len=args.prefix_len)
+    analyzer = Analyzer(fold_ascii=not args.no_fold, prefix_len=args.prefix_len, stemmer=args.stemmer)
     weights = ZoneWeights.from_string(args.weights) if getattr(args, "weights", None) else None
     return SearchEngine.from_file(
         args.data, analyzer=analyzer, weights=weights, scorer=getattr(args, "scorer", "tfidf")
@@ -154,6 +155,7 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--data", default=DEFAULT_DATA, help="Ürün kataloğu (json/jsonl/csv)")
     common.add_argument("--no-fold", action="store_true", help="Türkçe karakter katlamayı kapat")
     common.add_argument("--prefix-len", type=int, default=None, help="İlk N karakter stemming")
+    common.add_argument("--stemmer", choices=STEMMERS, help="Snowball gövdeleyici (ek paket ister)")
 
     ranking = argparse.ArgumentParser(add_help=False)
     ranking.add_argument("--weights", help="title,brand,description,review (ör. 0.4,0.3,0.2,0.1)")
