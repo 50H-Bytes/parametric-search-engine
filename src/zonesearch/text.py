@@ -6,7 +6,8 @@ import re
 from dataclasses import dataclass
 
 # "sony'den" -> "sony" : kesme işaretinden sonraki eki at.
-_APOSTROPHE_SUFFIX_RE = re.compile(r"['’`][^\W_]+")
+# Lookbehind, açılış tırnağını ek sanmamak için: "'sessiz' mod" -> sessiz, mod
+_APOSTROPHE_SUFFIX_RE = re.compile(r"(?<=[^\W_])['’`][^\W_]+")
 _TOKEN_RE = re.compile(r"[^\W_]+")
 _TR_FOLD = str.maketrans("çğıöşüâîû", "cgiosuaiu")
 
@@ -54,7 +55,8 @@ class Analyzer:
         lowered = _APOSTROPHE_SUFFIX_RE.sub("", turkish_lower(text))
         out: list[str] = []
         for tok in _TOKEN_RE.findall(lowered):
-            if tok in self.stopwords:
+            # İkinci kontrol: İngilizce "IN", Türkçe küçültmeyle "ın" olur.
+            if tok in self.stopwords or tok.replace("ı", "i") in self.stopwords:
                 continue
             if self.fold_ascii:
                 tok = fold_ascii(tok)
