@@ -39,6 +39,11 @@ class SearchEngine:
         index = ZoneIndex(analyzer).add_all(load_products(path, field_map))
         return cls(index, **kwargs)
 
+    @classmethod
+    def from_index(cls, path: str | Path, **kwargs) -> SearchEngine:
+        """`ZoneIndex.save` ile kaydedilmiş indeksi yükler; metin yeniden analiz edilmez."""
+        return cls(ZoneIndex.load(path), **kwargs)
+
     def search_with_stats(
         self,
         query: str,

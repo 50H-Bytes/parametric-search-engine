@@ -15,9 +15,11 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
+from pathlib import Path
 
 from zonesearch.models import Product, Zone
 from zonesearch.parametric import ParametricIndex
+from zonesearch.storage import load_index, save_index
 from zonesearch.text import Analyzer
 
 _EMPTY: Mapping[int, int] = {}
@@ -72,6 +74,14 @@ class ZoneIndex:
         for p in products:
             self.add(p)
         return self
+
+    # ------------------------------------------------------------------ disk
+    def save(self, path: str | Path) -> None:
+        save_index(self, path)
+
+    @classmethod
+    def load(cls, path: str | Path) -> ZoneIndex:
+        return load_index(path)
 
     # ------------------------------------------------------------------ okuma
     @property
