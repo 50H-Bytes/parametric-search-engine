@@ -3,6 +3,7 @@
 | Betik | Görev |
 |---|---|
 | `prepare_amazon2023.py` | Amazon Reviews 2023 kategorisini temizler, örnekler ve kanonik JSONL'e çevirir |
+| `benchmark.py` | İndeksleme, kaydetme/yükleme ve sorgu sürelerini ölçer (~1 dk) |
 
 ## Amazon Reviews 2023 (Appliances)
 
