@@ -38,3 +38,21 @@ def test_unknown_key_kept_as_text():
 def test_invalid_value_raises():
     with pytest.raises(ValueError):
         parse_query("fiyat:ucuz")
+    with pytest.raises(ValueError):
+        parse_query("stok:belirsiz")
+    with pytest.raises(ValueError):
+        parse_query("-fiyat:100-500")
+
+
+def test_stock_and_negation_syntax():
+    q = parse_query("kulaklık -marka:jbl -kategori:telefon stok:var")
+    assert q.text == "kulaklık"
+    assert q.filters.in_stock is True
+    assert q.filters.exclude_brands == {"jbl"}
+    assert q.filters.exclude_categories == {"telefon"}
+
+    q_out = parse_query("laptop stok:yok")
+    assert q_out.filters.in_stock is False
+
+    q_neg_stock = parse_query("laptop -stok:var")
+    assert q_neg_stock.filters.in_stock is False

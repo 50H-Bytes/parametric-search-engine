@@ -1,4 +1,4 @@
-"""Bölgesel (zone) ters indeks.
+"""Bölgesel (zone) ters indeks + yapılandırılmış alanlar için parametrik dizin.
 
 Tasarım: her bölge için AYRI bir sözlük + posting listesi tutulur
 (Manning et al., IR Kitabı, Şekil 6.2 yaklaşımı):
@@ -6,8 +6,8 @@ Tasarım: her bölge için AYRI bir sözlük + posting listesi tutulur
     _postings[Zone.TITLE]["kulaklik"] = {doc_id: tf, ...}
     _postings[Zone.BRAND]["sony"]     = {doc_id: tf, ...}
 
-Alternatif (Şekil 6.3): bölgeyi posting içine kodlamak (term -> [(doc, {zones})]).
-Ayrı sözlükler bölge-başına df/idf hesaplamayı ve bölge eklemeyi kolaylaştırdığı için seçildi.
+Ayrıca `self.parametric` (ParametricIndex), fiyat/puan için sıralı aralık dizini ve
+marka/kategori/stok için ters harita sağlayarak parametrik filtreleri hızlandırır.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping
 
 from zonesearch.models import Product, Zone
+from zonesearch.parametric import ParametricIndex
 from zonesearch.text import Analyzer
 
 _EMPTY: Mapping[int, int] = {}
@@ -34,6 +35,10 @@ class ZoneIndex:
         self._doc_len: dict[Zone, list[int]] = {z: [] for z in self.zones}
         # lnc ağırlıklandırması için doküman vektör normu: sqrt(sum((1+log tf)^2))
         self._doc_norm: dict[Zone, list[float]] = {z: [] for z in self.zones}
+        # Tüm bölgeler birleşiminde bir terimin geçtiği benzersiz doküman sayısı (BM25F için)
+        self._global_df: dict[str, int] = defaultdict(int)
+        # Yapılandırılmış alanlar için parametrik dizin
+        self.parametric = ParametricIndex(self.analyzer)
 
     # ------------------------------------------------------------------ yazma
     def add(self, product: Product) -> int:
@@ -43,6 +48,7 @@ class ZoneIndex:
         self.products.append(product)
         self._id_to_doc[product.id] = doc_id
 
+        doc_terms: set[str] = set()
         for zone in self.zones:
             terms = self.analyzer(product.zone_text(zone))
             tf: dict[str, int] = defaultdict(int)
@@ -50,10 +56,16 @@ class ZoneIndex:
                 tf[t] += 1
             for t, c in tf.items():
                 self._postings[zone][t][doc_id] = c
+                doc_terms.add(t)
             self._doc_len[zone].append(len(terms))
             self._doc_norm[zone].append(
                 math.sqrt(sum((1 + math.log10(c)) ** 2 for c in tf.values()))
             )
+
+        for t in doc_terms:
+            self._global_df[t] += 1
+
+        self.parametric.add(doc_id, product)
         return doc_id
 
     def add_all(self, products: Iterable[Product]) -> ZoneIndex:
@@ -75,9 +87,20 @@ class ZoneIndex:
     def df(self, zone: Zone, term: str) -> int:
         return len(self.postings(zone, term))
 
+    def global_df(self, term: str) -> int:
+        """Terimin herhangi bir bölgede geçtiği benzersiz doküman sayısı."""
+        return self._global_df.get(term, 0)
+
     def idf(self, zone: Zone, term: str) -> float:
         df = self.df(zone, term)
         return math.log10(self.num_docs / df) if df else 0.0
+
+    def bm25_idf(self, term: str, zone: Zone | None = None) -> float:
+        """Negatif olmayan Robertson/Lucene BM25 IDF: ln((N - df + 0.5) / (df + 0.5) + 1)."""
+        df = self.df(zone, term) if zone is not None else self.global_df(term)
+        if df <= 0 or self.num_docs <= 0:
+            return 0.0
+        return math.log((self.num_docs - df + 0.5) / (df + 0.5) + 1.0)
 
     def doc_length(self, zone: Zone, doc_id: int) -> int:
         return self._doc_len[zone][doc_id]
@@ -110,4 +133,5 @@ class ZoneIndex:
                 }
                 for z in self.zones
             },
+            "parametric": self.parametric.stats(),
         }
