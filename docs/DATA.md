@@ -59,10 +59,47 @@ ESCI'den aynı alandaki sorguları alıp ESCI etiketlerini `E=2, S=1, C/I=0` ola
 eksik kalan sorgulara ekipçe elle yargı eklemek. Türkçe demo için `data/sample` kullanılmaya devam eder.
 Karar [ROADMAP.md](ROADMAP.md) "Açık kararlar" bölümünde.
 
-## 4. Veri hazırlama kontrol listesi
+## 4. Ana katalog: Amazon Reviews 2023 — Appliances
 
-- [ ] Ham veri `data/raw/<kaynak>/` altına indirildi (git'e girmez)
-- [ ] `scripts/prepare_<kaynak>.py` — örnekleme, temizleme, kanonik JSONL'e dönüştürme → `data/processed/`
-- [ ] Yinelenen id / boş başlık / geçersiz fiyat temizlendi
-- [ ] Ürün başına yorum sayısı sınırlandı (ör. en faydalı 20 yorum) — review bölgesinin boyutu diğerlerini ezmesin
-- [ ] `zonesearch stats --data data/processed/...` çıktısı rapora eklendi (bölge başına sözlük boyutu, ortalama uzunluk)
+Üretim: [`scripts/prepare_amazon2023.py`](../scripts/prepare_amazon2023.py) (indirme adımları
+[scripts/README.md](../scripts/README.md)). Electronics kategorisi ~28 GB olduğu için, bütün bölgeleri ve
+yorumları içeren ama ~1,2 GB olan Appliances seçildi.
+
+### Eleme (varsayılan ayarlar, `--seed 42`)
+
+| Adım | Ürün |
+|---|---:|
+| Okunan | 94.327 |
+| Geçerli fiyatı yok | −47.593 |
+| 5'ten az puan | −10.329 |
+| Kategori yok | −524 |
+| Marka yok | −42 |
+| Başlık yok | −9 |
+| Aynı marka + başlıkla yinelenen ilan | −2.054 |
+| **Uygun** (3.247 cihaz + 30.529 parça) | **33.776** |
+| **Katalog** (3.247 cihaz + 3.247 parça) | **6.494** |
+
+Koşullar başlık → fiyat → puan → marka → kategori sırasıyla denetlenir; ürün ilk takıldığı nedenle sayılır.
+
+### Kurallar
+
+- **Yedek parça oranı ≤ %50** (`--max-parts-share`): Uygun ürünlerin %90'ı parça/aksesuardır. Sınırlanmazsa
+  "ice maker" gibi sorgularda cihazlar parçaların arasında kaybolur. Katalog bu nedenle ham verinin doğal
+  dağılımını **yansıtmaz**; raporda belirtilmelidir.
+- **Yorumlar:** ürün başına en faydalı 20 yorum (faydalı oy → doğrulanmış alım → yenilik sırasıyla), her biri en
+  fazla 500 karakter; 15 karakterden kısa ve yinelenen yorumlar atılır. Toplam 64.181 yorum; 11 ürünün yorumu yok.
+- **Kategori ağacı:** `"Üst > Alt > Yaprak"` biçimi; boş ve art arda tekrarlanan seviyeler atılır.
+- **Marka:** `Brand` → `Brand Name` → mağaza → `Manufacturer` sırasıyla ilk dolu alan. Yalnızca yazımı farklı
+  olanlar (`FRIGIDAIRE`/`Frigidaire`) en sık biçimde birleştirilir.
+- **Açıklama:** `features` + `description`, en fazla 3000 karakter. Aramaya katkısı olmayan özellikler (ASIN,
+  satış sırası, paket ölçüsü …) atılır.
+- **Para birimi** ABD dolarıdır.
+
+### Bölge istatistikleri (`zonesearch stats`)
+
+| Bölge | Sözlük boyutu | Ortalama terim |
+|---|---:|---:|
+| title | 14.051 | 17,03 |
+| brand | 2.379 | 1,33 |
+| description (+ specs) | 62.598 | 201,80 |
+| review | 30.849 | 349,33 |
