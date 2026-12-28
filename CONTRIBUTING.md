@@ -22,7 +22,8 @@ pytest && ruff check .
 3. Küçük, anlamlı commit'ler at. Yeni kod için test yaz.
 4. Push et, **Pull Request** aç, açıklamada `Closes #<issue>` yaz.
 5. CI (pytest + ruff) yeşil olmalı ve **en az bir ekip arkadaşı** onaylamalı.
-6. **Squash and merge** ile birleştir, branch'i sil.
+6. **Create a merge commit** ile birleştir, branch'i sil. Squash kullanma: herkesin commit'leri `main` geçmişinde ayrı ayrı
+   kalmalı ve birbirinin üzerine kurulu branch'ler sorunsuz birleşmeli.
 
 > `main`'e doğrudan push yapılmaz.
 

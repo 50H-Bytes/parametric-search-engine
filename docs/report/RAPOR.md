@@ -13,15 +13,132 @@ _(150–250 kelime: problem, yöntem, temel bulgu — ör. "en iyi ağırlık se
 - Problem: e-ticarette çok alanlı ürün verisi ve kullanıcı sorguları
 - Katkılar
 
-## 2. Teorik Arka Plan
-_(bkz. [THEORY.md](../THEORY.md) — özetlenecek)_
+## 2. Yöntem
+
+### 2.1 Bölgeler ve parametrik alanlar
+
+Bir ürün kaydı iki tür bilgi içerir. **Bölgeler** serbest metindir ve sıralamaya skor üretir: başlık, marka,
+açıklama (teknik özelliklerle birlikte) ve müşteri yorumları. **Parametrik alanlar** yapılandırılmış değerlerdir
+ve ürünü sonuçlara alır ya da eler: fiyat, puan, kategori, marka ve stok. Marka iki rolü de taşır; "samsung"
+yazan kullanıcı için skora katkı verir, `marka:samsung` yazan için filtredir.
+
+### 2.2 Ağırlıklı bölge skoru
+
+Her bölge için ayrı bir ters indeks tutulur. Sorgu `q` ile ürün `d` arasındaki skor, bölge skorlarının ağırlıklı
+toplamıdır [1, Böl. 6.1]:
+
+$$ \text{score}(q,d) = \sum_{i=1}^{4} g_i \cdot s_i(q,d), \qquad \sum_i g_i = 1 $$
+
+Varsayılan ağırlıklar proje tanımından gelir: başlık 0,4; marka 0,3; açıklama 0,2; yorum 0,1. İlk üç yöntem bu
+formülde farklı bir `s_i ∈ [0, 1]` kullanır; BM25F ise ağırlıkları formülün içine alır:
+
+| Yöntem | Skor |
+|---|---|
+| Boolean | Sorgu terimlerinin bölgede geçme oranı (ya da hepsi/en az biri geçiyor mu) |
+| TF-IDF | Bölge içinde lnc.ltc kosinüs benzerliği; idf bölge başına hesaplanır |
+| BM25 | Bölge içinde Okapi BM25, sorgunun üst sınırına bölünerek [0, 1] aralığına getirilir |
+| BM25F | Bölge skorları toplanmaz; terim sıklıkları ağırlıklarla birleştirilip tek doygunluk fonksiyonundan geçer [2] |
+
+BM25F'in farkı önemlidir. Doğrusal toplamda aynı terim, geçtiği her bölgeden ayrı ayrı katkı alır. BM25F'te ise terim sıklıkları önce birleştiği için tekrarın katkısı giderek azalır.
+
+### 2.3 Metin işleme
+
+Bütün bölgeler ve sorgular aynı analiz zincirinden geçer: Türkçe kurallı küçük harfe çevirme (`I → ı`, `İ → i`),
+kesme işaretinden sonraki ekin atılması (`Sony'den → sony`), tokenizasyon, etkisiz kelimelerin atılması,
+isteğe bağlı gövdeleme ve Türkçe karakterlerin katlanması (`kulaklık → kulaklik`). Katlama sayesinde Türkçe
+karakter kullanmadan yazılan sorgular da eşleşir.
+
+Gövdeleme için iki seçenek vardır: ilk N karaktere kesme (Türkçe bilgi erişiminde ilk 5 karakterin etkili olduğu
+gösterilmiştir [3]) ve Snowball. Örnek katalogdaki ön denemede ilk 5 karakter yöntemi "kablo**suz**" ile
+"kablo**lu**"yu aynı terime indirdi; yani zıt anlamlı iki ürün özelliği ayırt edilemez oldu. Ayrıntılar:
+[EXPERIMENT_PLAN.md §8](../EXPERIMENT_PLAN.md#8-ön-deneme-türkçe-gövdeleme).
+
+### 2.4 Parametrik filtrelerle birleştirme
+
+Sorgu dizgesi serbest metin ve filtrelere ayrıştırılır, örneğin `ice maker price:<150 -brand:igloo`. Farklı alanlar
+VE ile, aynı alanın birden çok değeri VEYA ile birleşir. Filtreler skorlamadan **önce** uygulanır; böylece elenecek
+ürünler için skor hesaplanmaz.
 
 ## 3. Sistem Mimarisi
-_(bkz. [ARCHITECTURE.md](../ARCHITECTURE.md) — diyagram + bileşenler)_
+
+```mermaid
+flowchart LR
+    RAW[(Ham veri)] --> PREP[prepare_amazon2023.py<br/>+ cleaning]
+    PREP --> CAT[(Kanonik JSONL)]
+    CAT --> AN[Analyzer]
+    AN --> ZI[ZoneIndex<br/>4 bölge, ayrı posting listeleri]
+    CAT --> PI[ParametricIndex<br/>fiyat · puan · marka · kategori · stok]
+    ZI <--> DISK[(Kayıtlı indeks<br/>.idx.gz)]
+    Q[/Sorgu/] --> PARSE[parse_query]
+    PARSE -->|terimler| ZI
+    PARSE -->|filtreler| PI
+    ZI -->|adaylar| PI
+    PI --> SC[Skorlayıcı + bölge ağırlıkları]
+    SC --> OUT[Sıralı sonuçlar<br/>CLI · web demo · deney]
+```
+
+**Bölge başına ayrı sözlük.** Alternatif, bölge bilgisini posting'in içine yazmaktır; bu, daha küçük bir sözlük
+verir [1, Şekil 6.3]. TF-IDF ve BM25 her bölge için ayrı df ve ortalama uzunluk istediğinden ayrı sözlük seçildi.
+
+**Bağımlılıksız çekirdek.** İndeksleme, skorlama ve filtreleme yalnızca Python standart kütüphanesiyle yazıldı.
+Streamlit ve Snowball isteğe bağlıdır.
+
+**Kayıtlı indeks.** İndeks, gzip'li JSON olarak saklanır. Posting listelerinde doküman kimliklerinin kendisi yerine
+aralarındaki farklar yazılır [1, Böl. 5.3]. Pickle, dosya açılırken kod çalıştırabildiği için kullanılmadı.
+
+### 3.1 Süre ölçümleri
+
+`scripts/benchmark.py`, Intel Core i5-12400F, Python 3.13, Windows 11, tek iş parçacığı. Süreler medyandır.
+
+| Ürün | İndeksleme (sn) | Kaydetme (sn) | Yükleme (sn) | Dosya (MB) |
+|---:|---:|---:|---:|---:|
+| 1.000 | 1,49 | 0,59 | 0,30 | 2,1 |
+| 3.000 | 4,64 | 1,79 | 0,78 | 6,2 |
+| 6.494 | 10,52 | 4,06 | 1,65 | 13,2 |
+
+İndeksleme süresi ürün sayısıyla yaklaşık doğrusal artar. Tam katalogda kayıtlı indeksi yüklemek, yeniden
+indekslemekten 6,4 kat hızlıdır. Betik, kayıtlı indeksin tüm skorlayıcılarda taze indeksle aynı sonucu verdiğini de
+denetler.
+
+Tam katalogda sorgu süresi (10 sorgu, 5'er tekrar):
+
+| Skorlayıcı | Medyan (ms) | p95 (ms) |
+|---|---:|---:|
+| Boolean | 39,1 | 95,9 |
+| TF-IDF | 37,1 | 79,6 |
+| BM25 | 42,7 | 90,0 |
+| BM25F | 18,6 | 45,1 |
 
 ## 4. Veri
-- Veri seti, örnekleme, temizleme
-- `zonesearch stats` tablosu (bölge başına sözlük boyutu / ortalama uzunluk)
+
+Ana katalog, Amazon Reviews 2023 veri setinin [4] *Appliances* kategorisinden üretildi. Bu kaynak dört bölgeyi,
+fiyatı, puanı ve kategori ağacını birlikte sunar. Ham verideki 94.327 üründen fiyatı, markası, kategorisi ya da en az
+5 puanı olmayanlar ve yinelenen ilanlar elendi; 33.776 ürün kaldı.
+
+Kalan ürünlerin %90'ı yedek parça ve aksesuardı. Bu yüzden 3.247 cihazın tamamı alındı ve aynı sayıda parça rastgele
+seçildi (tohum 42). Katalog 6.494 üründen oluşur. Sınırlamanın etkisi, cihaz adı içeren altı sorguda (ice maker,
+refrigerator, portable washer, range hood, dishwasher, cooktop) ilk 10 sonuçtaki parçalar sayılarak ölçüldü:
+
+| Aynı boyutta katalog | TF-IDF | BM25F |
+|---|---:|---:|
+| Doğal dağılım (%90 parça) | 44/60 | 25/60 |
+| Sınırlı (%50 parça) | 25/60 | 18/60 |
+
+Ürün başına en faydalı bulunan en fazla 20 yorum, her biri en fazla 500 karakter olacak şekilde tutuldu (toplam
+64.181 yorum). Amaç, binlerce yorumu olan ürünlerin neredeyse her sorguyla eşleşmesini önlemektir.
+
+| Bölge | Sözlük boyutu | Ortalama terim |
+|---|---:|---:|
+| Başlık | 14.051 | 17,03 |
+| Marka | 2.379 | 1,33 |
+| Açıklama + teknik özellikler | 62.598 | 201,80 |
+| Yorumlar | 30.849 | 349,33 |
+
+Yorum bölgesi başlıktan yaklaşık 20 kat uzundur. Bölge başına uzunluk normalizasyonu bu nedenle gereklidir.
+
+**Sınırlılıklar.** Cihaz/parça oranı yapaydır ve gerçek katalog dağılımını yansıtmaz. En faydalı yorumların seçilmesi
+ayrıntılı yorumları öne çıkarır. Veri İngilizcedir ve stok bilgisi içermez; Türkçe metin işleme ve stok filtresi
+yalnızca 28 ürünlük örnek katalogda sınanabilir. Eleme adımlarının tam dökümü: [DATA.md §4](../DATA.md).
 
 ## 5. Deney Düzeni
 
@@ -87,3 +204,8 @@ _(ısı haritası)_
 ## 8. Sonuç ve Gelecek Çalışmalar
 
 ## Kaynaklar
+
+1. C. D. Manning, P. Raghavan, H. Schütze. *Introduction to Information Retrieval*. Cambridge University Press, 2008.
+2. S. Robertson, H. Zaragoza, M. Taylor. "Simple BM25 Extension to Multiple Weighted Fields". CIKM 2004.
+3. F. Can ve diğ. "Information Retrieval on Turkish Texts". JASIST, 2008.
+4. Y. Hou ve diğ. "Bridging Language and Items for Retrieval and Recommendation". arXiv:2403.03952, 2024.

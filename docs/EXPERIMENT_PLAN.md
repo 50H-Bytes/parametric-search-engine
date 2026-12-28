@@ -12,8 +12,8 @@ arama hassasiyetini (precision, nDCG) ve tahmini kullanıcı tıklama oranını 
 - **H4:** Sıfat/özellik sorgularında ("sessiz süpürge", "uzun pil ömrü") description+review ağırlığı
   yüksek kombinasyonlar daha iyidir.
 - **H5:** TF-IDF bölge skorlayıcısı, Boolean'a göre çok terimli sorgularda daha iyi sıralama verir.
-- **H6 (Türkçe):** İlk-5 karakter stemming (`--prefix-len 5`), çekim ekli sorgularda
-  ("oyun bilgisayarı" ↔ "Oyuncu Dizüstü Bilgisayar") recall'u artırır.
+- **H6 (Türkçe):** Gövdeleme (`--prefix-len N` veya `--stemmer snowball-tr`), çekim ekli eşleşmelerde
+  ("telefon" ↔ "Cep Telefonu") recall'u artırır. Ön deneme: [§8](#8-ön-deneme-türkçe-gövdeleme).
 
 ## 2. Bağımsız değişkenler
 
@@ -21,7 +21,7 @@ arama hassasiyetini (precision, nDCG) ve tahmini kullanıcı tıklama oranını 
 |---|---|
 | Bölge ağırlıkları | [`experiments/configs/weight_sets.json`](../experiments/configs/weight_sets.json) (8 set) + simplex ızgarası (adım 0.1 → 286 kombinasyon) |
 | Skorlayıcı | `boolean`, `boolean-all`, `tfidf`, (eklenirse) `bm25f` |
-| Analyzer | katlama açık/kapalı, `prefix_len ∈ {None, 4, 5, 6}` |
+| Analyzer | katlama açık/kapalı, `prefix_len ∈ {None, 4, 5, 6}`, `stemmer ∈ {None, snowball-tr, snowball-en}` |
 | Click modeli | `η ∈ {0.5, 1, 1.5}`, α setleri (iyimser / varsayılan / kötümser) |
 
 ## 3. Sorgu kümesi ve alaka yargıları
@@ -77,3 +77,32 @@ zonesearch evaluate --data ... --qrels ... --prefix-len 5 --out-dir experiments/
 - Yargıcılar aynı zamanda sistemi geliştirenler → önyargı riski; yönerge + çoklu yargıcı ile azaltıldı.
 - Küçük sorgu kümesi → istatistiksel güç düşük.
 - Örnek veri kasıtlı tuzaklar içerir; sonuçlar gerçek veride tekrar edilmelidir.
+
+## 8. Ön deneme: Türkçe gövdeleme
+
+Örnek katalog (28 ürün, 12 sorgu), varsayılan ağırlıklar, TF-IDF skorlayıcı:
+
+| Yöntem | nDCG@10 | MRR | MAP |
+|---|---:|---:|---:|
+| Gövdeleme yok | 0,937 | 0,944 | 0,906 |
+| İlk 4 karakter | 0,969 | 0,958 | 0,931 |
+| İlk 5 karakter | 0,964 | 1,000 | 0,917 |
+| İlk 6 karakter | 0,971 | 1,000 | 0,932 |
+| Snowball-TR | 0,971 | 1,000 | 0,932 |
+
+- Kazancın neredeyse tamamı tek sorgudan gelir: "apple telefon" (nDCG 0,46 → 0,91). Başlıklardaki
+  "Telefon**u**" ancak gövdelemeyle "telefon" sorgusuna eşleşir.
+- İlk 5 karakter yönteminin bedeli vardır: "kablo**suz**" ve "kablo**lu**" aynı terime (`kablo`) iner. Bu yüzden
+  "kablosuz kulaklık" sorgusu kötüleşir (1,00 → 0,91). İlk 6 karakter bu iki kelimeyi ayırır.
+- Snowball-TR tutarsız gövdeler üretebilir: `oyun → oy` ama `oyunlar → oyun`; `telefon → telefo` ama
+  `telefonumu → telefon`. Türkçe karaktersiz yazımda da çalışmaz (`kulakligim → kulakligi`).
+- Zemberek denenmedi: Java sanal makinesi gerektirir, bu da bağımlılıksız çekirdek kararıyla (ARCHITECTURE §3.5)
+  çelişir.
+
+Bu veri küçük ve kasıtlı tuzaklar içerdiği için sonuç kesin değildir. Ana katalog İngilizce olduğundan orada
+`snowball-en` karşılaştırılmalıdır.
+
+```bash
+zonesearch evaluate --scorers tfidf --prefix-len 6 --out-dir experiments/results/stem6
+zonesearch evaluate --scorers tfidf --stemmer snowball-tr --out-dir experiments/results/snowball_tr
+```

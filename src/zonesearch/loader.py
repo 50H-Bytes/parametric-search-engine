@@ -47,9 +47,27 @@ def _to_float(value: Any) -> float | None:
         return None
     if isinstance(value, (int, float)):
         return float(value)
-    s = re.sub(r"[^\d,.\-]", "", str(value))
-    if "," in s and "." in s:  # 1.299,90 -> 1299.90
-        s = s.replace(".", "").replace(",", ".")
+    s = re.sub(r"[^\d,.\-]", "", str(value)).replace(",", ".")
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def _to_price(value: Any) -> float | None:
+    """Türkçe ('1.299,90 TL') ve İngilizce ('$1,299.90') fiyat biçimlerini okur.
+
+    İki ayraç da varsa sondaki ondalıktır. Tek tür ayraç varsa ve ardından tam 3 hane geliyorsa
+    binlik ayraç sayılır ('12.999 TL' -> 12999); fiyatlarda 3 ondalık hane kullanılmaz.
+    """
+    if value is None or isinstance(value, (int, float)):
+        return _to_float(value)
+    s = re.sub(r"[^\d,.\-]", "", str(value)).strip(".,")
+    if "," in s and "." in s:
+        decimal = max(",", ".", key=s.rfind)
+        s = s.replace("." if decimal == "," else ",", "").replace(decimal, ".")
+    elif re.fullmatch(r"\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*", s):
+        s = s.replace(".", "").replace(",", "")
     else:
         s = s.replace(",", ".")
     try:
@@ -87,13 +105,13 @@ def product_from_record(
         return record.get(fm[name])
 
     known = {fm[f] for f in CANONICAL_FIELDS}
-    rating_count = _to_float(get("rating_count"))
+    rating_count = _to_price(get("rating_count"))  # "1,299" gibi binlik ayraçlı gelebilir
     return Product(
         id=str(get("id")),
         title=str(get("title") or ""),
         brand=str(get("brand") or ""),
         category=str(get("category") or ""),
-        price=_to_float(get("price")),
+        price=_to_price(get("price")),
         rating=_to_float(get("rating")),
         rating_count=int(rating_count) if rating_count else 0,
         stock=_to_stock(get("stock")),
