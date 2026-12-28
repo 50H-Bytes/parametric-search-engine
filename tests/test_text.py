@@ -26,3 +26,11 @@ def test_prefix_stemming():
 
 def test_no_fold():
     assert Analyzer(fold_ascii=False)("Kulaklık") == ["kulaklık"]
+
+
+def test_opening_quote_is_not_a_suffix():
+    assert Analyzer()("'sessiz' mod") == ["sessiz", "mod"]
+
+
+def test_uppercase_english_stopword_removed():
+    assert Analyzer()("Made IN Turkey") == ["made", "turkey"]

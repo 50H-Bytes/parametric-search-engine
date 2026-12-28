@@ -1,111 +1,145 @@
 # Çok Alanlı (Zone / Parametric) E-Ticaret Ürün Arama Motoru
 
-> **Ders:** Akıllı Bilgi Erişim Sistemleri ve Metin Analitiği — Proje 1.2
-> **Ekip:** Mert · Yusuf · Alize
+E-ticaret ürünlerini başlık, marka, açıklama ve müşteri yorumu bölgelerine ayırarak indeksler ve sonuçları bölge ağırlıklarına göre (0.4 / 0.3 / 0.2 / 0.1) sıralar. Böylece aranan kelimenin başlıkta geçmesiyle bir yorumda geçmesi aynı değeri taşımaz. Boolean, TF-IDF, BM25 ve BM25F skorlayıcılarını, fiyat/puan/kategori/marka/stok filtrelerini, komut satırı ve web arayüzünü ve ağırlıkların arama başarısına etkisini ölçen bir deney altyapısını içerir.
 
-Ürün başlığı, marka, açıklama/teknik özellikler ve müşteri yorumları gibi **farklı bölgelere (zone)** sahip
-e-ticaret verisinde **ağırlıklı bölge skoru (Weighted Zone Score)** ile arama yapan, fiyat/puan/kategori
-gibi **parametrik filtreleri** sorguyla birleştiren bir arama motoru kütüphanesi, CLI + web demo ve
-bölge ağırlıklarının etkisini ölçen deney altyapısı.
+**Ders:** Akıllı Bilgi Erişim Sistemleri ve Metin Analitiği (Proje 1.2) · **Ekip:** Mert, Yusuf, Alize
 
-```
-score(q, d) = 0.4·s_title + 0.3·s_brand + 0.2·s_description + 0.1·s_review     (+ parametrik filtreler)
-```
+## Ön Koşullar
 
-## Teslim çıktıları
+- **Python:** `3.10` veya üzeri
+- **Git:** Depoyu klonlamak için kurulu olmalıdır
+- **Ek Sistem Bağımlılıkları:** Yok
 
-| Çıktı | Yer | Durum |
-|---|---|---|
-| Bölgesel arama motoru kütüphanesi | [`src/zonesearch/`](src/zonesearch) | 🟡 temel sürüm hazır |
-| CLI | `zonesearch` komutu ([cli.py](src/zonesearch/cli.py)) | 🟡 temel sürüm hazır |
-| Web demo | [`app/streamlit_app.py`](app/streamlit_app.py) | 🟡 temel sürüm hazır |
-| Deneysel karşılaştırma raporu | [`docs/report/`](docs/report) | 🔴 yapılacak |
+## Kurulum
 
-## Hızlı başlangıç
+1. Depoyu klonlayın ve proje dizinine girin:
+   ```bash
+   git clone https://github.com/50H-Bytes/parametric-search-engine.git
+   cd parametric-search-engine
+   ```
 
-```bash
-git clone https://github.com/50H-Bytes/parametric-search-engine.git
-cd parametric-search-engine
+2. Sanal ortam oluşturun ve aktifleştirin:
+   ```bash
+   python -m venv .venv
+   ```
+   - **Linux / macOS:**
+     ```bash
+     source .venv/bin/activate
+     ```
+   - **Windows (PowerShell):**
+     ```bash
+     .venv\Scripts\Activate.ps1
+     ```
 
-python -m venv .venv
-# Windows:  .venv\Scripts\activate      Linux/macOS:  source .venv/bin/activate
-pip install -e ".[dev,web]"
+3. Gerekli Python paketlerini yükleyin:
+   ```bash
+   python -m pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
 
-pytest                       # testler
-ruff check .                 # lint
-```
+4. Ortam değişkeni ayarlamanız gerekmez; proje API anahtarı kullanmaz.
 
-### CLI
+## Veri ve Model Hazırlığı
 
-```bash
-# Basit arama + bölge skorlarının dökümü
-zonesearch search "sony kulaklık" --explain
+**Örnek veri repoda hazırdır.** `data/sample/` klasöründeki 28 Türkçe ürünle proje, ek bir indirme yapılmadan çalışır. Eğitilmiş model kullanılmaz.
 
-# Sorgu içinde parametrik filtre
-zonesearch search 'kablosuz kulaklık fiyat:1000-5000 puan:>=4.3 marka:sony marka:jbl'
+**Büyük katalog (isteğe bağlı):** 6.494 ürünlük katalog, boyutu nedeniyle repoda yoktur. Üretmek için:
 
-# Flag ile filtre, farklı ağırlık ve skorlayıcı
-zonesearch search "laptop" --max-price 40000 --category Bilgisayar --weights 0.7,0.1,0.1,0.1 --scorer boolean
+1. [Amazon Reviews 2023](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023) sayfasından şu iki dosyayı (toplam ~1,2 GB) `data/raw/amazon2023/` klasörüne indirin:
+   - `raw/meta_categories/meta_Appliances.jsonl`
+   - `raw/review_categories/Appliances.jsonl`
+2. Hazırlama betiğini çalıştırın. Çıktı `data/processed/appliances.jsonl` dosyasına yazılır:
+   ```bash
+   python scripts/prepare_amazon2023.py
+   ```
 
-# Etkileşimli mod / indeks istatistikleri
-zonesearch repl
-zonesearch stats
+## Çalıştırma
 
-# Ağırlık kombinasyonu deneyi (sonuçlar experiments/results/)
-zonesearch evaluate --scorers boolean tfidf
-zonesearch evaluate --grid-step 0.1        # toplamı 1 olan tüm kombinasyonlar
-```
-
-### Web demo
+**Web arayüzünü** başlatmak için:
 
 ```bash
 streamlit run app/streamlit_app.py
 ```
 
-### Kütüphane olarak
+Beklenen çıktı:
+- Arayüz tarayıcıda `http://localhost:8501` adresinde açılır ve "sony kulaklık" sorgusunun sonuçlarını gösterir.
 
-```python
-from zonesearch import SearchEngine, ZoneWeights, Filters
+**Komut satırından** arama yapmak için:
 
-engine = SearchEngine.from_file("data/sample/products.json")
-results = engine.search(
-    "kablosuz kulaklık",
-    filters=Filters.create(max_price=5000, categories=["Kulaklık"]),
-    weights=ZoneWeights(title=0.5, brand=0.3, description=0.1, review=0.1),
-    scorer="tfidf",
-    top_k=5,
-)
-for r in results:
-    print(f"{r.score:.3f}  {r.product.title}  {r.zone_scores}")
+```bash
+zonesearch search "sony kulaklık fiyat:<5000" --explain -k 2
 ```
 
-## Repo yapısı
+Beklenen çıktı (sondaki süre bilgisayara göre değişir):
 
-```
-├── src/zonesearch/          # Kütüphane
-│   ├── models.py            #   Zone, Product, SearchResult
-│   ├── text.py              #   Türkçe-duyarlı analyzer (lowercase, ASCII katlama, stopword, prefix stemming)
-│   ├── loader.py            #   JSON / JSONL / CSV -> Product (alan eşleme)
-│   ├── index.py             #   Bölge başına ters indeks
-│   ├── scoring.py           #   ZoneWeights, Boolean & TF-IDF bölge skorlayıcıları
-│   ├── filters.py           #   Parametrik filtreler (fiyat, puan, kategori, marka)
-│   ├── query.py             #   "anahtar:değer" sorgu ayrıştırıcı
-│   ├── engine.py            #   SearchEngine (uçtan uca akış)
-│   ├── cli.py               #   Komut satırı
-│   └── evaluation/          #   Metrikler, tıklama modeli (CTR), qrels, deney koşucusu
-├── app/                     # Streamlit web demo
-├── data/sample/             # Örnek katalog (28 ürün) + örnek qrels
-├── experiments/             # Deney konfigürasyonları ve çıktıları
-├── tests/                   # pytest
-└── docs/                    # Mimari, teori, veri, deney planı, yol haritası, rapor
+```text
+ #    skor  id         fiyat puan  stok  başlık [marka]
+ 1   0.491  p002       3,499  4.4    42  Sony WF-C700N Kablosuz Kulak İçi Bluetooth Kulaklık [Sony]
+                 ↳ title=0.477  brand=1.000  description=0.000  review=0.000
+ 2   0.110  p005       1,199  4.2    90  Xiaomi Redmi Buds 5 Kablosuz Kulaklık [Xiaomi]
+                 ↳ title=0.190  brand=0.000  description=0.171  review=0.000
+
+[tfidf] 2 sonuç (aday: 7, filtre sonrası: 4) · 0.259 ms
 ```
 
-## Dokümanlar
+Diğer komutlar:
 
-- [Mimari](docs/ARCHITECTURE.md) — bileşenler, veri akışı, genişletme noktaları
-- [Teorik arka plan](docs/THEORY.md) — zone indexing, weighted zone scoring, parametrik arama, CTR modeli
-- [Veri](docs/DATA.md) — kanonik şema, aday veri setleri, veri hazırlama
-- [Deney planı](docs/EXPERIMENT_PLAN.md) — hipotezler, metrikler, prosedür
-- [Yol haritası ve görev dağılımı](docs/ROADMAP.md)
-- [Katkı rehberi](CONTRIBUTING.md) — branch, commit, PR kuralları
-- [Rapor taslağı](docs/report/RAPOR.md)
+```bash
+# Filtreler: marka, hariç tutma, fiyat aralığı, en az puan, stok
+zonesearch search "kablosuz kulaklık -marka:jbl fiyat:1000-5000 puan:>=4.3 stok:var"
+
+# Farklı bölge ağırlıkları (başlık, marka, açıklama, yorum) ve skorlayıcı
+zonesearch search "sessiz süpürge" --weights 0.2,0.1,0.2,0.5 --scorer bm25f
+
+# Bölge ağırlıklarını karşılaştıran deney; tablo experiments/results/ klasörüne yazılır
+zonesearch evaluate
+
+# Büyük katalogda arama (hazırlandıysa)
+zonesearch search "countertop ice maker price:<150" --data data/processed/appliances.jsonl
+```
+
+Testleri çalıştırmak için:
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
+
+## Proje Yapısı
+
+```text
+parametric-search-engine/
+├── README.md
+├── CONTRIBUTING.md          # Ekip çalışma kuralları
+├── requirements.txt
+├── pyproject.toml           # Paket tanımı ve bağımlılıklar
+├── .gitignore
+├── app/
+│   └── streamlit_app.py     # Web arayüzü
+├── data/
+│   ├── sample/              # Örnek katalog ve alaka yargıları
+│   ├── raw/                 # İndirilen ham veri (repoya eklenmez)
+│   └── processed/           # Üretilen katalog (repoya eklenmez)
+├── docs/                    # Mimari, teori, veri, deney planı ve yol haritası
+│   └── report/RAPOR.md      # Proje raporu
+├── experiments/             # Ağırlık setleri ve deney çıktıları
+├── scripts/                 # Veri hazırlama ve süre ölçümü
+├── src/zonesearch/
+│   ├── loader.py            # JSON / JSONL / CSV okuma
+│   ├── cleaning.py          # Ham veri temizliği
+│   ├── models.py            # Ürün ve sonuç veri modelleri
+│   ├── text.py              # Türkçe metin işleme
+│   ├── stemming.py          # Gövdeleme
+│   ├── index.py             # Bölgesel ters indeks
+│   ├── parametric.py        # Fiyat, puan, marka, kategori ve stok dizini
+│   ├── storage.py           # İndeksi diske kaydetme ve yükleme
+│   ├── scoring.py           # Bölge ağırlıkları ve skorlayıcılar
+│   ├── filters.py           # Filtre tanımları
+│   ├── query.py             # Sorgu ayrıştırma
+│   ├── engine.py            # Arama akışı
+│   ├── cli.py               # Komut satırı arayüzü
+│   └── evaluation/          # Metrikler, tıklama modeli ve deneyler
+└── tests/                   # Birim testleri
+```
+
+Ayrıntılı belgeler: [Mimari](docs/ARCHITECTURE.md) · [Teori](docs/THEORY.md) · [Veri](docs/DATA.md) · [Deney planı](docs/EXPERIMENT_PLAN.md) · [Rapor](docs/report/RAPOR.md)

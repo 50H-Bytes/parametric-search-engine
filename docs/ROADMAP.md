@@ -31,9 +31,9 @@ Roller öneridir; ekip toplantısında değiştirilebilir. Her PR'ı sahibi dı�
 | # | Görev | Sahip |
 |---|---|---|
 | 1.1 | Veri seti kararı (bkz. Açık kararlar) | Herkes |
-| 1.2 | `scripts/prepare_<kaynak>.py`: indirme talimatı, örnekleme, temizleme → `data/processed/*.jsonl` | Mert |
-| 1.3 | Yorum sayısı/uzunluğu sınırlama, kategori ağacı normalizasyonu | Mert |
-| 1.4 | İndeksi diske kaydet/yükle (`ZoneIndex.save/load`) + büyük veride süre ölçümü | Mert |
+| 1.2 ✅ | `scripts/prepare_amazon2023.py`: indirme talimatı, örnekleme, temizleme → `data/processed/*.jsonl` | Mert |
+| 1.3 ✅ | Yorum sayısı/uzunluğu sınırlama, kategori ağacı normalizasyonu | Mert |
+| 1.4 ✅ | İndeksi diske kaydet/yükle (`ZoneIndex.save/load`) + büyük veride süre ölçümü | Mert |
 | 1.5 | Sorgu kümesi taslağı (≥30 sorgu, 3 tip) | Alize |
 
 ## Faz 2 — Sıralama ve sorgu (Hafta 2–3)
@@ -42,7 +42,7 @@ Roller öneridir; ekip toplantısında değiştirilebilir. Her PR'ı sahibi dı�
 |---|---|---|
 | 2.1 | **BM25F** skorlayıcı (`ZoneScorer` protokolü) + testler | Yusuf |
 | 2.2 | Sorgu dili genişletme: negatif filtre (`-marka:x`), stok/kargo gibi yeni alanlar (veri izin verirse) | Yusuf |
-| 2.3 | Türkçe stemming seçenekleri (prefix-N mevcut; Snowball-TR/Zemberek denemesi) | Mert |
+| 2.3 ✅ | Türkçe stemming seçenekleri (prefix-N, Snowball-TR/EN; Zemberek JVM gerektirdiği için elendi) | Mert |
 | 2.4 | Ayrı `SPECS` bölgesi seçeneği (5 bölgeli varyant) | Yusuf |
 | 2.5 | Eşitlik bozucu olarak puan × log(puan sayısı) / popülerlik | Yusuf |
 
@@ -64,7 +64,7 @@ Roller öneridir; ekip toplantısında değiştirilebilir. Her PR'ı sahibi dı�
 |---|---|---|
 | 4.1 | Web demo: sonuç kartlarında eşleşen terim vurgulama, ağırlık presetleri, "neden bu sonuç?" paneli | Yusuf |
 | 4.2 | CLI cilası, README'de ekran görüntüleri | Yusuf |
-| 4.3 | Rapor: yöntem + mimari bölümleri | Mert |
+| 4.3 ✅ | Rapor: yöntem + mimari bölümleri | Mert |
 | 4.4 | Rapor: deney + sonuç + tartışma bölümleri | Alize |
 | 4.5 | Rapor: sistem/arayüz bölümü | Yusuf |
 | 4.6 | Sunum + demo provası | Herkes |
@@ -73,7 +73,7 @@ Roller öneridir; ekip toplantısında değiştirilebilir. Her PR'ı sahibi dı�
 
 | Karar | Seçenekler | Karar | Tarih |
 |---|---|---|---|
-| Ana veri seti | Amazon Reviews 2023 (+ESCI qrels) / Flipkart / Türkçe kendi katalog | | |
+| Ana veri seti | Amazon Reviews 2023 (+ESCI qrels) / Flipkart / Türkçe kendi katalog | Amazon Reviews 2023, Appliances (ekip onayı bekleniyor) | 27.12.2026 |
 | Veri dili | İngilizce / Türkçe / ikisi | | |
 | Demo arayüzü | Streamlit (mevcut) / FastAPI + HTML | | |
 | Rapor formatı | Markdown → PDF / LaTeX (Overleaf) / Word | | |

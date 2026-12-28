@@ -4,6 +4,8 @@
     zonesearch search "laptop -marka:lenovo" --weights 0.7,0.1,0.1,0.1 --scorer bm25
     zonesearch repl
     zonesearch stats
+    zonesearch index --data data/processed/appliances.jsonl --out data/processed/appliances.idx.gz
+    zonesearch search "ice maker" --index data/processed/appliances.idx.gz
     zonesearch evaluate --qrels data/sample/qrels.json --scorers boolean tfidf bm25 bm25f
 """
 
@@ -21,17 +23,26 @@ from zonesearch.evaluation.qrels import load_qrels
 from zonesearch.filters import Filters
 from zonesearch.models import SearchResult, Zone
 from zonesearch.scoring import SCORERS, ZoneWeights
+from zonesearch.stemming import STEMMERS
 from zonesearch.text import Analyzer
 
 DEFAULT_DATA = os.environ.get("ZONESEARCH_DATA", "data/sample/products.json")
 
 
 def _build_engine(args: argparse.Namespace) -> SearchEngine:
-    analyzer = Analyzer(fold_ascii=not args.no_fold, prefix_len=args.prefix_len)
-    weights = ZoneWeights.from_string(args.weights) if getattr(args, "weights", None) else None
-    return SearchEngine.from_file(
-        args.data, analyzer=analyzer, weights=weights, scorer=getattr(args, "scorer", "tfidf")
-    )
+    options = {
+        "weights": ZoneWeights.from_string(args.weights) if getattr(args, "weights", None) else None,
+        "scorer": getattr(args, "scorer", "tfidf"),
+    }
+    if getattr(args, "index", None):
+        if args.data or args.no_fold or args.prefix_len or args.stemmer:
+            raise ValueError(
+                "--index ile --data, --no-fold, --prefix-len ve --stemmer kullanılamaz; "
+                "bu ayarlar indeks oluşturulurken belirlenir."
+            )
+        return SearchEngine.from_index(args.index, **options)
+    analyzer = Analyzer(fold_ascii=not args.no_fold, prefix_len=args.prefix_len, stemmer=args.stemmer)
+    return SearchEngine.from_file(args.data or DEFAULT_DATA, analyzer=analyzer, **options)
 
 
 def _filters_from_args(args: argparse.Namespace) -> Filters:
@@ -124,6 +135,13 @@ def cmd_repl(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_index(args: argparse.Namespace) -> int:
+    index = _build_engine(args).index
+    index.save(args.out)
+    print(f"{index.num_docs} ürün indekslendi: {args.out} ({Path(args.out).stat().st_size / 1e6:.1f} MB)")
+    return 0
+
+
 def cmd_stats(args: argparse.Namespace) -> int:
     engine = _build_engine(args)
     print(json.dumps(engine.index.stats(), ensure_ascii=False, indent=2))
@@ -151,9 +169,13 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="zonesearch", description="Çok alanlı ürün arama motoru")
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--data", default=DEFAULT_DATA, help="Ürün kataloğu (json/jsonl/csv)")
+    common.add_argument("--data", help=f"Ürün kataloğu, json/jsonl/csv (varsayılan: {DEFAULT_DATA})")
     common.add_argument("--no-fold", action="store_true", help="Türkçe karakter katlamayı kapat")
     common.add_argument("--prefix-len", type=int, default=None, help="İlk N karakter stemming")
+    common.add_argument("--stemmer", choices=STEMMERS, help="Snowball gövdeleyici (ek paket ister)")
+
+    stored = argparse.ArgumentParser(add_help=False)
+    stored.add_argument("--index", help="Katalog yerine 'zonesearch index' ile kaydedilmiş indeksi kullan")
 
     ranking = argparse.ArgumentParser(add_help=False)
     ranking.add_argument("--weights", help="title,brand,description,review (ör. 0.4,0.3,0.2,0.1)")
@@ -162,7 +184,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub = p.add_subparsers(dest="command", required=True)
 
-    s = sub.add_parser("search", parents=[common, ranking], help="Tek sorgu çalıştır")
+    s = sub.add_parser("search", parents=[common, stored, ranking], help="Tek sorgu çalıştır")
     s.add_argument("query")
     s.add_argument("--min-price", type=float)
     s.add_argument("--max-price", type=float)
@@ -179,13 +201,17 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true", help="JSON çıktı")
     s.set_defaults(func=cmd_search)
 
-    r = sub.add_parser("repl", parents=[common, ranking], help="Etkileşimli arama")
+    r = sub.add_parser("repl", parents=[common, stored, ranking], help="Etkileşimli arama")
     r.set_defaults(func=cmd_repl)
 
-    st = sub.add_parser("stats", parents=[common], help="İndeks istatistikleri")
+    ix = sub.add_parser("index", parents=[common], help="İndeksi oluşturup diske kaydet")
+    ix.add_argument("--out", required=True, help="Çıktı dosyası (ör. data/processed/katalog.idx.gz)")
+    ix.set_defaults(func=cmd_index)
+
+    st = sub.add_parser("stats", parents=[common, stored], help="İndeks istatistikleri")
     st.set_defaults(func=cmd_stats)
 
-    e = sub.add_parser("evaluate", parents=[common], help="Ağırlık kombinasyonu deneyi")
+    e = sub.add_parser("evaluate", parents=[common, stored], help="Ağırlık kombinasyonu deneyi")
     e.add_argument("--qrels", default="data/sample/qrels.json")
     e.add_argument("--weights-config", default="experiments/configs/weight_sets.json")
     e.add_argument("--grid-step", type=float, help="Verilirse config yerine simplex ızgarası")

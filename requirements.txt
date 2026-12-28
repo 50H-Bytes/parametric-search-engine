@@ -1,0 +1,3 @@
+# Projeyi, web demosu (Streamlit) ve gövdeleyici (Snowball) ile birlikte kurar.
+# Bağımlılıkların asıl listesi pyproject.toml dosyasındadır.
+-e .[web,stem]
