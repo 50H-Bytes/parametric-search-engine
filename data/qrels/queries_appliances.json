@@ -1,0 +1,43 @@
+{
+  "_note": "Amazon Reviews 2023 (Appliances) sorgu kümesi taslağı (Görev 1.5). 36 sorgu: 12 navigational (marka), 12 product_type (ürün tipi), 12 attribute (özellik/sıfat); bunların 6'sı parametrik filtre içerir. Alaka yargıları (judgments) havuzlama ve ekip yargılaması sonrası doldurulacaktır.",
+  "queries": [
+    {"id": "q01", "text": "frigidaire ice maker", "query_type": "navigational", "judgments": {}},
+    {"id": "q02", "text": "ge water filter", "query_type": "navigational", "judgments": {}},
+    {"id": "q03", "text": "whirlpool dishwasher", "query_type": "navigational", "judgments": {}},
+    {"id": "q04", "text": "samsung refrigerator filter", "query_type": "navigational", "judgments": {}},
+    {"id": "q05", "text": "lg washer", "query_type": "navigational", "judgments": {}},
+    {"id": "q06", "text": "igloo countertop ice maker", "query_type": "navigational", "judgments": {}},
+    {"id": "q07", "text": "black decker mini fridge", "query_type": "navigational", "judgments": {}},
+    {"id": "q08", "text": "midea portable washer", "query_type": "navigational", "judgments": {}},
+    {"id": "q09", "text": "broan range hood", "query_type": "navigational", "judgments": {}},
+    {"id": "q10", "text": "bosch dishwasher", "query_type": "navigational", "judgments": {}},
+    {"id": "q11", "text": "galanz microwave", "query_type": "navigational", "filters": {"max_price": 150}, "judgments": {}},
+    {"id": "q12", "text": "ge microwave", "query_type": "navigational", "filters": {"min_rating": 4.2}, "judgments": {}},
+
+    {"id": "q13", "text": "ice maker", "query_type": "product_type", "judgments": {}},
+    {"id": "q14", "text": "portable washing machine", "query_type": "product_type", "judgments": {}},
+    {"id": "q15", "text": "range hood", "query_type": "product_type", "judgments": {}},
+    {"id": "q16", "text": "mini refrigerator", "query_type": "product_type", "judgments": {}},
+    {"id": "q17", "text": "countertop dishwasher", "query_type": "product_type", "judgments": {}},
+    {"id": "q18", "text": "induction cooktop", "query_type": "product_type", "judgments": {}},
+    {"id": "q19", "text": "chest freezer", "query_type": "product_type", "judgments": {}},
+    {"id": "q20", "text": "wine cooler", "query_type": "product_type", "judgments": {}},
+    {"id": "q21", "text": "clothes dryer", "query_type": "product_type", "judgments": {}},
+    {"id": "q22", "text": "garbage disposal", "query_type": "product_type", "judgments": {}},
+    {"id": "q23", "text": "ice maker", "query_type": "product_type", "filters": {"max_price": 150, "exclude_brands": ["igloo"]}, "judgments": {}},
+    {"id": "q24", "text": "refrigerator water filter", "query_type": "product_type", "filters": {"max_price": 40, "min_rating": 4.3}, "judgments": {}},
+
+    {"id": "q25", "text": "quiet dishwasher", "query_type": "attribute", "judgments": {}},
+    {"id": "q26", "text": "stainless steel range hood", "query_type": "attribute", "judgments": {}},
+    {"id": "q27", "text": "compact apartment washer", "query_type": "attribute", "judgments": {}},
+    {"id": "q28", "text": "fast nugget ice maker", "query_type": "attribute", "judgments": {}},
+    {"id": "q29", "text": "energy efficient mini fridge", "query_type": "attribute", "judgments": {}},
+    {"id": "q30", "text": "easy to clean cooktop", "query_type": "attribute", "judgments": {}},
+    {"id": "q31", "text": "self cleaning ice maker", "query_type": "attribute", "judgments": {}},
+    {"id": "q32", "text": "heavy duty dryer vent hose", "query_type": "attribute", "judgments": {}},
+    {"id": "q33", "text": "dual zone wine refrigerator", "query_type": "attribute", "judgments": {}},
+    {"id": "q34", "text": "low noise exhaust fan", "query_type": "attribute", "judgments": {}},
+    {"id": "q35", "text": "portable freezer", "query_type": "attribute", "filters": {"min_price": 150, "max_price": 400}, "judgments": {}},
+    {"id": "q36", "text": "stainless steel microwave", "query_type": "attribute", "filters": {"min_rating": 4.0, "max_price": 250}, "judgments": {}}
+  ]
+}
