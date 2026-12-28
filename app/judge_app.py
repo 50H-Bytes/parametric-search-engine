@@ -26,13 +26,13 @@ from zonesearch.models import Product
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CATALOG = (
-    ROOT / "data" / "processed" / "amazon_appliances.jsonl"
-    if (ROOT / "data" / "processed" / "amazon_appliances.jsonl").exists()
+    ROOT / "data" / "processed" / "appliances.jsonl"
+    if (ROOT / "data" / "processed" / "appliances.jsonl").exists()
     else ROOT / "data" / "sample" / "products.json"
 )
 DEFAULT_QUERIES = (
     ROOT / "data" / "qrels" / "queries_appliances.json"
-    if (ROOT / "data" / "processed" / "amazon_appliances.jsonl").exists()
+    if (ROOT / "data" / "processed" / "appliances.jsonl").exists()
     else ROOT / "data" / "sample" / "qrels.json"
 )
 DEFAULT_WEIGHTS = ROOT / "experiments" / "configs" / "weight_sets.json"
