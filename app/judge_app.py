@@ -74,11 +74,13 @@ def _format_filters(q: JudgedQuery) -> str:
 
 def _render_product_card(product: Product) -> None:
     st.markdown(f"**{product.title}** (`{product.id}`)")
+    price_str = f"{product.price:.2f}" if product.price is not None else "—"
+    rating_str = f"{product.rating:.1f}" if product.rating is not None else "—"
     meta = (
         f"Marka: **{product.brand or '—'}** · "
         f"Kategori: **{product.category or '—'}** · "
-        f"Fiyat: **{product.price:.2f}** · "
-        f"Puan: **{product.rating:.1f}** ({product.rating_count} oy)"
+        f"Fiyat: **{price_str}** · "
+        f"Puan: **{rating_str}** ({product.rating_count} oy)"
     )
     st.caption(meta)
     if product.description:
@@ -113,7 +115,7 @@ def _render_judging_tab() -> None:
         return
 
     engine = get_engine(catalog_path)
-    products_by_id = {p.id: p for p in engine.products}
+    products_by_id = {p.id: p for p in engine.index.products}
 
     # Mevcut çıktı dosyası varsa kaldığı yerden yükle, yoksa şablon sorgu dosyasını aç
     source_path = out_path if Path(out_path).exists() else queries_path

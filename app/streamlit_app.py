@@ -378,11 +378,15 @@ with tab_lab:
 
     st.divider()
     st.subheader("Canlı Deney Koşucusu (Ağırlık × Skorlayıcı Değerlendirmesi)")
-    qrels_files = _discover_files(
-        [ROOT / "data" / "sample", ROOT / "data" / "qrels"],
-        suffixes={".json"},
-        exclude_names={"products.json"},
-    )
+    qrels_files = [
+        rel
+        for rel in _discover_files(
+            [ROOT / "data" / "sample", ROOT / "data" / "qrels"],
+            suffixes={".json"},
+            exclude_names={"products.json", "pool.json"},
+        )
+        if not Path(rel).name.startswith("queries_")
+    ]
     if not qrels_files:
         st.info("Değerlendirme için `data/sample/qrels.json` veya `data/qrels/*.json` ekleyin.")
     else:
