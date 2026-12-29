@@ -70,7 +70,7 @@ def plot_weight_sets_bar(
     ax.set_ylabel(metric)
     ax.set_ylim(0, min(1.12, max(float(r[metric]) for r in rows) + 0.16))
     ax.set_title(f"Ağırlık Setleri × Skorlayıcılar ({metric})")
-    ax.legend(title="Skorlayıcı", frameon=True)
+    ax.legend(title="Skorlayıcı", frameon=True, loc="upper left", bbox_to_anchor=(1.01, 1.0))
     ax.grid(axis="y", linestyle="--", alpha=0.35)
     fig.tight_layout()
 
