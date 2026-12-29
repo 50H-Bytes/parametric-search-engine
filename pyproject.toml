@@ -8,7 +8,11 @@ version = "0.1.0"
 description = "Çok alanlı (zone / parametric) e-ticaret ürün arama motoru"
 readme = "README.md"
 requires-python = ">=3.10"
-authors = [{ name = "Mert" }, { name = "Yusuf" }, { name = "Alize" }]
+authors = [
+    { name = "Mert Erkoç" },
+    { name = "Yusuf Çetintürk" },
+    { name = "Alize Ayvazoğlu" },
+]
 # Çekirdek kütüphane bilinçli olarak bağımlılıksızdır (sadece standart kütüphane).
 dependencies = []
 

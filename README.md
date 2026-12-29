@@ -2,7 +2,16 @@
 
 E-ticaret ürünlerini başlık, marka, açıklama ve müşteri yorumu bölgelerine ayırarak indeksler ve sonuçları bölge ağırlıklarına göre (0.4 / 0.3 / 0.2 / 0.1) sıralar. Böylece aranan kelimenin başlıkta geçmesiyle bir yorumda geçmesi aynı değeri taşımaz. Boolean, TF-IDF, BM25 ve BM25F skorlayıcılarını, fiyat/puan/kategori/marka/stok filtrelerini, komut satırı ve web arayüzünü ve ağırlıkların arama başarısına etkisini ölçen bir deney altyapısını içerir.
 
-**Ders:** Akıllı Bilgi Erişim Sistemleri ve Metin Analitiği (Proje 1.2) · **Ekip:** Mert, Yusuf, Alize
+**Ders:** Akıllı Bilgi Erişim Sistemleri ve Metin Analitiği (Proje 1.2)
+**GitHub Deposu:** https://github.com/50H-Bytes/parametric-search-engine
+
+## Ekip Üyeleri
+
+| Öğrenci Numarası | Ad ve Soyad |
+|---|---|
+| `2309111104` | Yusuf Çetintürk |
+| `2309111108` | Mert Erkoç |
+| `2309111095` | Alize Ayvazoğlu |
 
 ## Ön Koşullar
 
@@ -115,9 +124,11 @@ parametric-search-engine/
 ├── pyproject.toml           # Paket tanımı ve bağımlılıklar
 ├── .gitignore
 ├── app/
-│   └── streamlit_app.py     # Web arayüzü
+│   ├── streamlit_app.py     # Web arayüzü (arama, A/B karşılaştırma, deney)
+│   └── judge_app.py         # Alaka yargılama (qrels) ve uyum (κ) aracı
 ├── data/
 │   ├── sample/              # Örnek katalog ve alaka yargıları
+│   ├── qrels/               # Sorgu kümesi, kör havuz ve alaka yargıları
 │   ├── raw/                 # İndirilen ham veri (repoya eklenmez)
 │   └── processed/           # Üretilen katalog (repoya eklenmez)
 ├── docs/                    # Mimari, teori, veri, deney planı ve yol haritası

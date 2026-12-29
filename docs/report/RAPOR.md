@@ -1,8 +1,14 @@
 # Çok Alanlı E-Ticaret Ürün Arama Motoru — Deneysel Karşılaştırma Raporu
 
-**Ders:** Akıllı Bilgi Erişim Sistemleri ve Metin Analitiği
-**Ekip:** Mert · Yusuf · Alize
-**Tarih:** ____
+**Ders:** Akıllı Bilgi Erişim Sistemleri ve Metin Analitiği — Proje 1.2
+**GitHub Deposu:** https://github.com/50H-Bytes/parametric-search-engine
+**Tarih:** 30 Aralık 2026
+
+| Öğrenci Numarası | Ad ve Soyad |
+|---|---|
+| `2309111104` | Yusuf Çetintürk |
+| `2309111108` | Mert Erkoç |
+| `2309111095` | Alize Ayvazoğlu |
 
 > Bu dosya rapor iskeletidir. Bölüm sahipleri [ROADMAP.md](../ROADMAP.md) Faz 4'te.
 
