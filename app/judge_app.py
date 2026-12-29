@@ -177,12 +177,8 @@ def _render_judging_tab() -> None:
             "- **0 — Alakasız:** Farklı kategori, alakasız parça veya filtre koşulunu ihlal eden ürün."
         )
 
-    def _query_label(item: JudgedQuery) -> str:
-        cands = pool.get(item.id, [])
-        done = sum(1 for pid in cands if pid in grades_map.get(item.id, {}))
-        return f"{item.id} · {item.text} [{item.query_type or 'genel'}] ({done}/{len(cands)})"
-
-    query_labels = [_query_label(item) for item in queries]
+    # Etiketler sabit kalmalı: değişen bir sayaç, Streamlit'in seçimi ilk sorguya döndürmesine yol açar.
+    query_labels = [f"{item.id} · {item.text} [{item.query_type or 'genel'}]" for item in queries]
     selected_idx = st.selectbox("Sorgu seçin", range(len(queries)), format_func=lambda i: query_labels[i])
     q = queries[selected_idx]
 
@@ -195,6 +191,7 @@ def _render_judging_tab() -> None:
         return
 
     q_grades = grades_map.setdefault(q.id, {})
+    query_progress = st.empty()
     for idx, pid in enumerate(candidates, start=1):
         product = products_by_id.get(pid)
         if product is None:
@@ -217,6 +214,9 @@ def _render_judging_tab() -> None:
                     q_grades.pop(pid, None)
                 else:
                     q_grades[pid] = int(choice)
+
+    done = sum(1 for pid in candidates if pid in q_grades)
+    query_progress.caption(f"Bu sorguda puanlanan: **{done} / {len(candidates)}**")
 
 
 def _render_agreement_tab() -> None:
