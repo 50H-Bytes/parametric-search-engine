@@ -132,7 +132,10 @@ parametric-search-engine/
 │   ├── raw/                 # İndirilen ham veri (repoya eklenmez)
 │   └── processed/           # Üretilen katalog (repoya eklenmez)
 ├── docs/                    # Mimari, teori, veri, deney planı ve yol haritası
-│   └── report/RAPOR.md      # Proje raporu
+│   └── report/
+│       ├── RAPOR.md         # Tamamlanmış teknik proje raporu
+│       ├── figures/         # Deney grafikleri (PNG)
+│       └── results/         # Deney tabloları ve istatistik çıktıları (CSV/JSON)
 ├── experiments/             # Ağırlık setleri ve deney çıktıları
 ├── scripts/                 # Veri hazırlama ve süre ölçümü
 ├── src/zonesearch/
