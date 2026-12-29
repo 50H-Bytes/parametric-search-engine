@@ -1,0 +1,10 @@
+eta,alpha_name,kendall_tau,top_weight_set
+0.5,pessimistic,0.7857,title_heavy
+0.5,default,0.5714,review_heavy
+0.5,optimistic,0.4286,review_heavy
+1.0,pessimistic,1.0000,title_heavy
+1.0,default,1.0000,title_heavy
+1.0,optimistic,0.9286,title_heavy
+1.5,pessimistic,0.9286,title_heavy
+1.5,default,0.9286,title_heavy
+1.5,optimistic,1.0000,title_heavy

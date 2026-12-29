@@ -1,0 +1,118 @@
+{
+  "scorer": "tfidf",
+  "metric": "nDCG@10",
+  "k_folds": 5,
+  "mean_oof_test_score": 0.726,
+  "mean_baseline_score": 0.6635,
+  "oof_vs_baseline_wilcoxon_p": 0.0129,
+  "oof_vs_baseline_t_p": 0.0189,
+  "folds": [
+    {
+      "fold": 1,
+      "best_weights": {
+        "title": 0.5,
+        "brand": 0.1,
+        "description": 0.1,
+        "review": 0.3
+      },
+      "train_score": 0.7849,
+      "test_score": 0.612,
+      "baseline_test_score": 0.5709
+    },
+    {
+      "fold": 2,
+      "best_weights": {
+        "title": 0.5,
+        "brand": 0.1,
+        "description": 0.1,
+        "review": 0.3
+      },
+      "train_score": 0.7524,
+      "test_score": 0.7217,
+      "baseline_test_score": 0.5242
+    },
+    {
+      "fold": 3,
+      "best_weights": {
+        "title": 0.5,
+        "brand": 0.0,
+        "description": 0.2,
+        "review": 0.3
+      },
+      "train_score": 0.7198,
+      "test_score": 0.7965,
+      "baseline_test_score": 0.8197
+    },
+    {
+      "fold": 4,
+      "best_weights": {
+        "title": 0.5,
+        "brand": 0.1,
+        "description": 0.2,
+        "review": 0.2
+      },
+      "train_score": 0.7506,
+      "test_score": 0.7054,
+      "baseline_test_score": 0.6223
+    },
+    {
+      "fold": 5,
+      "best_weights": {
+        "title": 0.5,
+        "brand": 0.1,
+        "description": 0.1,
+        "review": 0.3
+      },
+      "train_score": 0.731,
+      "test_score": 0.8106,
+      "baseline_test_score": 0.7935
+    }
+  ],
+  "pairwise_tests": {
+    "default_vs_uniform": {
+      "mean_diff_ndcg10": -0.0044,
+      "wilcoxon_W": 147.0,
+      "wilcoxon_p": 0.1301,
+      "wilcoxon_sig_05": false,
+      "t_stat": -0.2411,
+      "t_p": 0.8109,
+      "n_nonzero": 29
+    },
+    "default_vs_review_heavy": {
+      "mean_diff_ndcg10": -0.0198,
+      "wilcoxon_W": 252.0,
+      "wilcoxon_p": 0.8297,
+      "wilcoxon_sig_05": false,
+      "t_stat": -0.7552,
+      "t_p": 0.4552,
+      "n_nonzero": 32
+    },
+    "default_vs_title_heavy": {
+      "mean_diff_ndcg10": -0.0613,
+      "wilcoxon_W": 118.0,
+      "wilcoxon_p": 0.0543,
+      "wilcoxon_sig_05": false,
+      "t_stat": -2.1833,
+      "t_p": 0.0358,
+      "n_nonzero": 28
+    },
+    "default_vs_brand_heavy": {
+      "mean_diff_ndcg10": 0.0638,
+      "wilcoxon_W": 105.0,
+      "wilcoxon_p": 0.0154,
+      "wilcoxon_sig_05": true,
+      "t_stat": 2.0227,
+      "t_p": 0.0508,
+      "n_nonzero": 29
+    },
+    "default_vs_content_heavy": {
+      "mean_diff_ndcg10": -0.0256,
+      "wilcoxon_W": 226.0,
+      "wilcoxon_p": 0.9018,
+      "wilcoxon_sig_05": false,
+      "t_stat": -0.867,
+      "t_p": 0.3918,
+      "n_nonzero": 30
+    }
+  }
+}
